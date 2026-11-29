@@ -1,4 +1,4 @@
-import { useEffect, useLayoutEffect, useRef, useState } from "react";
+import { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 
 import { WordCloudWord } from "../../../shared/types";
 
@@ -15,6 +15,20 @@ interface PlacedWord extends WordCloudWord {
   color: string;
   measuredWidth: number;
   measuredHeight: number;
+  isHidden: boolean;
+}
+
+const FONT_FAMILY = '"Open Sans", system-ui, sans-serif';
+const FONT_WEIGHT = 800;
+
+let measureContext: CanvasRenderingContext2D | null = null;
+
+/** Lazily create one shared offscreen canvas for text measurement. */
+function getMeasureContext(): CanvasRenderingContext2D | null {
+  if (!measureContext) {
+    measureContext = document.createElement("canvas").getContext("2d");
+  }
+  return measureContext;
 }
 
 const COLORS = [
@@ -37,7 +51,7 @@ function measureText(
   fontSize: number,
   fontFamily: string
 ): { width: number; height: number } {
-  ctx.font = `900 ${fontSize}px ${fontFamily}`;
+  ctx.font = `${FONT_WEIGHT} ${fontSize}px ${fontFamily}`;
   const m = ctx.measureText(text);
   const width =
     m.actualBoundingBoxLeft !== undefined
@@ -167,8 +181,8 @@ function runLayout(
       color,
       measuredWidth: width,
       measuredHeight: height,
-      _hidden: !foundSpot,
-    } as PlacedWord & { _hidden?: boolean });
+      isHidden: !foundSpot,
+    });
   }
 
   return placed;
@@ -176,11 +190,11 @@ function runLayout(
 
 export function WordCloud({ words, maxSizeRatio = 0.38 }: WordCloudProps) {
   const containerRef = useRef<HTMLDivElement>(null);
-  const canvasRef = useRef<HTMLCanvasElement | null>(null);
-  const [placed, setPlaced] = useState<(PlacedWord & { _hidden?: boolean })[]>([]);
   const [size, setSize] = useState({ w: 0, h: 0 });
+  const [isFontReady, setIsFontReady] = useState(false);
 
-  // Detect actual container dimensions via ResizeObserver.
+  // The container is always mounted, so the observer attaches on first render
+  // even while the cloud is still empty.
   useLayoutEffect(() => {
     const el = containerRef.current;
     if (!el) return;
@@ -196,62 +210,44 @@ export function WordCloud({ words, maxSizeRatio = 0.38 }: WordCloudProps) {
     return () => observer.disconnect();
   }, []);
 
-  // Re-run the layout whenever words or container size change.
+  // Measuring before the web font loads gives fallback-font widths, which
+  // causes overlaps once the real font swaps in.
   useEffect(() => {
-    if (size.w < 10 || size.h < 10 || !words.length) {
-      setPlaced([]);
-      return;
+    let isCancelled = false;
+    void document.fonts.ready.then(() => {
+      if (!isCancelled) setIsFontReady(true);
+    });
+    return () => {
+      isCancelled = true;
+    };
+  }, []);
+
+  const placed = useMemo<PlacedWord[]>(() => {
+    if (!isFontReady || size.w < 10 || size.h < 10 || !words.length) {
+      return [];
     }
 
-    // Create or reuse the offscreen canvas for text measurement.
-    if (!canvasRef.current) {
-      canvasRef.current = document.createElement("canvas");
-    }
-    const ctx = canvasRef.current.getContext("2d");
-    if (!ctx) return;
+    const ctx = getMeasureContext();
+    if (!ctx) return [];
 
-    // Use the same font stack that's applied in the DOM.
-    const fontFamily =
-      getComputedStyle(document.documentElement)
-        .getPropertyValue("--font-sans")
-        .trim() || "Inter, ui-sans-serif, system-ui, sans-serif";
-
-    const result = runLayout(words, size.w, size.h, ctx, fontFamily, maxSizeRatio);
-    console.log("WordCloud Layout Result:", JSON.stringify({
-      wordCount: words.length,
-      containerSize: size,
-      placedCount: result.length,
-      visibleCount: result.filter((w: any) => !w._hidden).length,
-      firstFiveWords: result.slice(0, 5).map((w: any) => ({
-        text: w.text,
-        x: Math.round(w.x),
-        y: Math.round(w.y),
-        fs: Math.round(w.fontSize),
-        hidden: !!w._hidden
-      }))
-    }, null, 2));
-    setPlaced(result);
-  }, [words, size, maxSizeRatio]);
-
-  if (words.length === 0) {
-    return (
-      <div className="flex h-full w-full items-center justify-center">
-        <p className="text-center text-[16px] text-dbs-muted">
-          Waiting for responses to shape the live cloud…
-        </p>
-      </div>
-    );
-  }
+    return runLayout(words, size.w, size.h, ctx, FONT_FAMILY, maxSizeRatio);
+  }, [words, size, maxSizeRatio, isFontReady]);
 
   return (
     <div ref={containerRef} className="relative h-full w-full overflow-hidden">
-      {placed.map((word) => {
-        const hidden = (word as PlacedWord & { _hidden?: boolean })._hidden;
-        if (hidden) return null;
-        return (
+      {words.length === 0 ? (
+        <div className="flex h-full w-full items-center justify-center">
+          <p className="text-center text-[16px] text-dbs-muted">
+            Waiting for responses to shape the live cloud…
+          </p>
+        </div>
+      ) : null}
+
+      {placed.map((word) =>
+        word.isHidden ? null : (
           <span
             key={word.text}
-            className="absolute select-none whitespace-nowrap font-black transition-all duration-700 ease-out"
+            className="absolute select-none whitespace-nowrap font-extrabold transition-all duration-700 ease-out"
             style={{
               left: word.x,
               top: word.y,
@@ -263,8 +259,8 @@ export function WordCloud({ words, maxSizeRatio = 0.38 }: WordCloudProps) {
           >
             {word.text}
           </span>
-        );
-      })}
+        )
+      )}
     </div>
   );
 }
