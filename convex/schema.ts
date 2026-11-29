@@ -6,7 +6,7 @@ export default defineSchema({
   submissions: defineTable({
     eventId: v.string(),
     deviceId: v.string(),
-    answers: v.array(v.string())
+    answers: v.array(v.string()),
   }).index("by_event_device", ["eventId", "deviceId"]),
 
   /**
@@ -17,6 +17,6 @@ export default defineSchema({
     eventId: v.string(),
     questionIndex: v.number(),
     option: v.string(),
-    count: v.number()
-  }).index("by_event_question_option", ["eventId", "questionIndex", "option"])
+    count: v.number(),
+  }).index("by_event_question_option", ["eventId", "questionIndex", "option"]),
 });

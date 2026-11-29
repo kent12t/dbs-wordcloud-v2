@@ -1,69 +1,54 @@
 ---
 name: react-tailwind-component
-description: Patterns for building React functional components with Tailwind
-  CSS v3 — including dark-theme layouts, responsive mobile-first grids, and
-  reusable DBS-branded UI primitives.
+description: Patterns for Live Pulse React components with Tailwind CSS v3 —
+  themeable brand tokens, mobile-first phone screens and em-scaled TV screens.
 compatibility: opencode
 metadata:
   stack: react-typescript-tailwind
-  theme: dark
+  theme: per-event
 ---
 
 ## What I do
-- Provide consistent patterns for dark-background React components
-- Guide mobile-first Tailwind grid layouts (2-col button grids, full-viewport
-  pages)
-- Define reusable class composition patterns for DBS brand colours
-- Ensure touch-friendly sizing and accessible contrast ratios
 
-## DBS Colour Tokens (Tailwind extend config)
-```js
-// tailwind.config.ts
-colors: {
-  dbs: {
-    bg:      '#111111',
-    surface: '#1F1F1F',
-    border:  '#2D2D2D',
-    red:     '#E2231A',
-    text:    '#FFFFFF',
-    muted:   '#9CA3AF',
-  }
-}
-```
+- Keep components themeable through per-event brand tokens
+- Provide phone and TV layout patterns
+- Ensure touch-friendly sizing and visible keyboard focus
 
-## Button Grid Pattern (5 options)
+## Brand tokens
+
+Colours are CSS variables set per event by `src/lib/theme.ts`, exposed as
+Tailwind `brand-*` colours (with alpha support):
+
+`brand-bg`, `brand-surface`, `brand-border`, `brand-primary`,
+`brand-on-primary`, `brand-text`, `brand-muted`
+
 ```tsx
-<div className="grid grid-cols-2 gap-3">
-  {options.slice(0, 4).map((opt) => (
-    <button key={opt} className="rounded bg-dbs-surface border border-dbs-border
-      text-dbs-text px-4 py-4 text-sm font-medium hover:bg-dbs-red
-      transition-colors duration-200 active:scale-95">
-      {opt}
-    </button>
-  ))}
-  <button className="col-span-2 mx-auto w-1/2 rounded bg-dbs-surface ...">
-    {options[4]}
-  </button>
-</div>
+<button className="rounded-lg border border-brand-border bg-brand-surface text-brand-text">
 ```
 
-## Full-Viewport Dark Page
+Never write hex values in components; add a token instead.
+
+## Phone screen
+
 ```tsx
-<div className="min-h-screen bg-dbs-bg text-dbs-text flex flex-col px-4 py-6">
-  {/* content */}
-</div>
+<PhoneShell header={<BrandLogo className="h-9 w-auto" />} footer={actions}>
+  {content}
+</PhoneShell>
 ```
 
-## Progress Bar
-```tsx
-<div className="fixed bottom-0 left-0 w-full h-1 bg-dbs-surface">
-  <div
-    className="h-full bg-dbs-red transition-all duration-300"
-    style={{ width: `${(step / total) * 100}%` }}
-  />
-</div>
-```
+- Answer rows: `min-h-14 w-full`, one per line.
+- Focus: `focus-visible:outline focus-visible:outline-2 focus-visible:outline-brand-primary`.
+
+## TV screen
+
+Set the root font size to `min(1vw, 1.7778vh)` and size children in `em`
+(`text-[4.4em]`, `h-[15em]`) so the layout scales with the screen.
+
+## Copy
+
+Read all user-facing text from `useEvent().copy`; components hold no
+event-specific strings.
 
 ## When to use me
-Use this skill when creating any new React component or page for this project
-to ensure brand and layout consistency.
+
+Use this skill when creating any new component or page.

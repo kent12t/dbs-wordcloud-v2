@@ -39,7 +39,7 @@ function overlaps(
   a: { x: number; y: number; width: number; height: number },
   b: { x: number; y: number; width: number; height: number },
   padX: number,
-  padY: number
+  padY: number,
 ): boolean {
   return (
     Math.abs(a.x - b.x) * 2 < a.width + b.width + padX * 2 &&
@@ -60,12 +60,12 @@ export function layoutWordCloud({
   measure,
   minFontSize,
   maxFontSize,
-  previous = []
+  previous = [],
 }: LayoutOptions): PlacedWord[] {
   if (!words.length || width < 20 || height < 20) return [];
 
   const sorted = [...words].sort(
-    (a, b) => b.count - a.count || a.text.localeCompare(b.text)
+    (a, b) => b.count - a.count || a.text.localeCompare(b.text),
   );
   const maxCount = sorted[0].count || 1;
   const minCount = sorted[sorted.length - 1].count;
@@ -79,7 +79,9 @@ export function layoutWordCloud({
   // When every count is equal, size everything as mid-weight, not max.
   const baseSizes = sorted.map((word) => {
     const share =
-      maxCount === minCount ? 0.5 : (word.count - minCount) / (maxCount - minCount);
+      maxCount === minCount
+        ? 0.5
+        : (word.count - minCount) / (maxCount - minCount);
     return minFontSize + share * (maxFontSize - minFontSize);
   });
 
@@ -88,7 +90,10 @@ export function layoutWordCloud({
     const size = measure(word.text, baseSizes[i]);
     return sum + size.width * size.height;
   }, 0);
-  const startScale = Math.min(1, Math.sqrt((MAX_FILL * width * height) / textArea));
+  const startScale = Math.min(
+    1,
+    Math.sqrt((MAX_FILL * width * height) / textArea),
+  );
 
   let best: PlacedWord[] = [];
 
@@ -108,9 +113,7 @@ export function layoutWordCloud({
         x + size.width / 2 <= width - EDGE_MARGIN &&
         y - size.height / 2 >= EDGE_MARGIN &&
         y + size.height / 2 <= height - EDGE_MARGIN &&
-        !placed.some((other) =>
-          overlaps({ x, y, ...size }, other, padX, padY)
-        );
+        !placed.some((other) => overlaps({ x, y, ...size }, other, padX, padY));
 
       let spot: { x: number; y: number } | null = null;
 
@@ -119,7 +122,7 @@ export function layoutWordCloud({
         spot = old;
       } else {
         // Step ~6px along the spiral; arms are ~8px apart.
-        for (let t = 0, r = 0; r <= maxRadius; ) {
+        for (let t = 0, r = 0; r <= maxRadius;) {
           const x = cx + r * Math.cos(t) * Math.sqrt(aspect);
           const y = cy + (r * Math.sin(t)) / Math.sqrt(aspect);
           if (fits(x, y)) {

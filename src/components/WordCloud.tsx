@@ -1,10 +1,6 @@
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
 
-import {
-  layoutWordCloud,
-  PlacedWord,
-  TextSize
-} from "../lib/wordCloudLayout";
+import { layoutWordCloud, PlacedWord, TextSize } from "../lib/wordCloudLayout";
 import { WordCount } from "../../shared/types";
 
 interface WordCloudProps {
@@ -24,9 +20,13 @@ let measureContext: CanvasRenderingContext2D | null = null;
 function measureWith(fontFamily: string) {
   measureContext ??= document.createElement("canvas").getContext("2d");
   return (text: string, fontSize: number): TextSize => {
-    if (!measureContext) return { width: text.length * fontSize * 0.6, height: fontSize };
+    if (!measureContext)
+      return { width: text.length * fontSize * 0.6, height: fontSize };
     measureContext.font = `${FONT_WEIGHT} ${fontSize}px ${fontFamily}`;
-    return { width: measureContext.measureText(text).width, height: fontSize * 1.08 };
+    return {
+      width: measureContext.measureText(text).width,
+      height: fontSize * 1.08,
+    };
   };
 }
 
@@ -45,7 +45,7 @@ export function WordCloud({
   words,
   emptyMessage,
   maxFontRatio = 0.24,
-  className = ""
+  className = "",
 }: WordCloudProps) {
   const containerRef = useRef<HTMLDivElement>(null);
   const [size, setSize] = useState({ w: 0, h: 0 });
@@ -58,7 +58,7 @@ export function WordCloud({
     const observer = new ResizeObserver(([entry]) => {
       setSize({
         w: Math.floor(entry.contentRect.width),
-        h: Math.floor(entry.contentRect.height)
+        h: Math.floor(entry.contentRect.height),
       });
     });
     observer.observe(el);
@@ -76,7 +76,9 @@ export function WordCloud({
     const markReady = () => {
       if (!isCancelled) setFontFamily(family);
     };
-    document.fonts.load(`${FONT_WEIGHT} 32px ${family}`).then(markReady, markReady);
+    document.fonts
+      .load(`${FONT_WEIGHT} 32px ${family}`)
+      .then(markReady, markReady);
     return () => {
       isCancelled = true;
     };
@@ -96,7 +98,7 @@ export function WordCloud({
           measure: measureWith(fontFamily),
           minFontSize: Math.max(12, size.h * MIN_FONT_RATIO),
           maxFontSize: size.h * maxFontRatio,
-          previous: layout.placed
+          previous: layout.placed,
         })
       : [];
     setLayout({ key, placed });
@@ -105,7 +107,9 @@ export function WordCloud({
   return (
     <div
       ref={containerRef}
-      className={["relative h-full w-full overflow-hidden", className].join(" ")}
+      className={["relative h-full w-full overflow-hidden", className].join(
+        " ",
+      )}
       aria-label={words.map((w) => `${w.text}, ${w.count} votes`).join("; ")}
       role="img"
     >
@@ -125,7 +129,7 @@ export function WordCloud({
             top: word.y,
             fontSize: word.fontSize,
             color: wordColor(word.rank),
-            transform: "translate(-50%, -50%)"
+            transform: "translate(-50%, -50%)",
           }}
         >
           <span className="inline-block animate-appear motion-reduce:animate-none">

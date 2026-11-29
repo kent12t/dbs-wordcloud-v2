@@ -1,6 +1,6 @@
 ---
 description: Reviews completed code for correctness, DBS brand compliance,
-  mobile UX quality, and SSE reliability before the event goes live.
+  mobile UX quality, and live-update reliability before an event goes live.
 mode: subagent
 model: opencode/gpt-5.3-codex
 temperature: 0.1
@@ -15,38 +15,44 @@ permission:
     "*": deny
 ---
 
-You are a **read-only reviewer** for the DBS Quiz Word Cloud project.
+You are a **read-only reviewer** for Live Pulse.
 
 ## Review checklist
 
 ### Functionality
+
 - [ ] Quiz advances correctly through all 5 questions
 - [ ] Answers are submitted atomically (all 5 at once) on completion
-- [ ] SSE stream receives `wordcloud` events and updates the TV display
+- [ ] The TV updates live from Convex queries without a reload
 - [ ] Word cloud re-renders smoothly when new data arrives
-- [ ] Result page shows both the live word cloud and the user's own answers
+- [ ] Result page shows the live cloud and the person's own answers
+- [ ] A device that already voted lands on results (unless the event allows repeats)
 
 ### Mobile UX
+
 - [ ] No horizontal scroll on any mobile viewport
 - [ ] Touch targets ≥ 44px tall
-- [ ] Progress bar correctly reflects current question index
-- [ ] Text is legible at 375px viewport width
+- [ ] Progress reflects the current question; Back keeps earlier answers
+- [ ] Text is legible at 360px viewport width
 
 ### TV Display
+
 - [ ] Fills full viewport, no scrollbars
-- [ ] Word cloud is centred and padded within its box
+- [ ] Every word is visible; nothing overlaps or is clipped
 - [ ] QR code is visible and links to the correct URL
-- [ ] SSE reconnects automatically if the connection drops
+- [ ] The QR code is generated locally and the short URL is shown
 
 ### Brand
-- [ ] Background is `#111111` or `bg-[#111111]`
-- [ ] Primary red `#E2231A` used only for accents, CTAs, and the top word
-- [ ] DBS logo present on both quiz header and TV header
-- [ ] Event name "DBS Global Financial Markets Event 2026" is accurate
+
+- [ ] Components use `brand-*` tokens only; no hardcoded hex colours
+- [ ] The primary colour is used only for accents, CTAs and the top word
+- [ ] The event's logo appears on the quiz, results and TV screens
+- [ ] Event name and copy match the event config
 
 ### Code quality
+
 - [ ] No TypeScript `any` — all types defined in `shared/types.ts`
-- [ ] No hardcoded question text in components — sourced from shared questions
+- [ ] No hardcoded copy or question text in components
 - [ ] Prettier formatting at 80-char print width
 - [ ] No console.log left in production paths
 

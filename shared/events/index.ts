@@ -8,7 +8,7 @@ import { demo } from "./demo";
  * register it here.
  */
 export const EVENTS: Record<string, EventConfig> = Object.fromEntries(
-  [dbsGfm2026, demo].map((event) => [event.id, event])
+  [dbsGfm2026, demo].map((event) => [event.id, event]),
 );
 
 /** Where "/" sends people; override per deployment with VITE_DEFAULT_EVENT. */

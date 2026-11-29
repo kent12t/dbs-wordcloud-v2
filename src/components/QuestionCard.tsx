@@ -17,7 +17,7 @@ export function QuestionCard({
   question,
   selected,
   isDisabled,
-  onSelect
+  onSelect,
 }: QuestionCardProps) {
   const [pending, setPending] = useState<string | null>(null);
   const highlighted = pending ?? selected;
@@ -54,7 +54,7 @@ export function QuestionCard({
                   "disabled:opacity-60",
                   isHighlighted
                     ? "border-brand-primary bg-brand-primary text-brand-on-primary"
-                    : "border-brand-border bg-brand-surface active:border-brand-muted"
+                    : "border-brand-border bg-brand-surface active:border-brand-muted",
                 ].join(" ")}
               >
                 {option}
@@ -63,7 +63,7 @@ export function QuestionCard({
                   aria-hidden="true"
                   className={[
                     "h-5 w-5 shrink-0 transition-opacity",
-                    isHighlighted ? "opacity-100" : "opacity-0"
+                    isHighlighted ? "opacity-100" : "opacity-0",
                   ].join(" ")}
                 >
                   <path

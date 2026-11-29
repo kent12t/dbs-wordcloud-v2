@@ -30,7 +30,12 @@ export function useQuiz(event: EventConfig): UseQuizResult {
   const [error, setError] = useState("");
   // Mirrors of state for synchronous checks in handlers, so a fast double tap
   // can't record one answer while advancing two questions.
-  const live = useRef({ answers: [] as string[], index: 0, isBusy: false, lockedUntil: 0 });
+  const live = useRef({
+    answers: [] as string[],
+    index: 0,
+    isBusy: false,
+    lockedUntil: 0,
+  });
 
   const send = async (finalAnswers: string[]): Promise<string[] | null> => {
     live.current.isBusy = true;
@@ -38,14 +43,18 @@ export function useQuiz(event: EventConfig): UseQuizResult {
     setError("");
     try {
       // "duplicate" also counts as done: this device already voted.
-      await submit({ eventId: event.id, deviceId: getDeviceId(), answers: finalAnswers });
+      await submit({
+        eventId: event.id,
+        deviceId: getDeviceId(),
+        answers: finalAnswers,
+      });
       setStatus("done");
       return finalAnswers;
     } catch (submitError) {
       setError(
         submitError instanceof ConvexError
           ? String(submitError.data)
-          : "Your answers weren’t sent. Check your connection, then try again."
+          : "Your answers weren’t sent. Check your connection, then try again.",
       );
       setStatus("error");
       return null;

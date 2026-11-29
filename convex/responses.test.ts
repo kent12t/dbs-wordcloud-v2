@@ -19,7 +19,7 @@ describe("submit", () => {
     const status = await t.mutation(api.responses.submit, {
       eventId: EVENT_ID,
       deviceId: "device-0001",
-      answers: VALID_ANSWERS
+      answers: VALID_ANSWERS,
     });
     expect(status).toBe("accepted");
 
@@ -34,12 +34,12 @@ describe("submit", () => {
     await t.mutation(api.responses.submit, {
       eventId: EVENT_ID,
       deviceId: "device-0001",
-      answers: VALID_ANSWERS
+      answers: VALID_ANSWERS,
     });
     await t.mutation(api.responses.submit, {
       eventId: EVENT_ID,
       deviceId: "device-0002",
-      answers: [VALID_ANSWERS[0], ...alt.slice(1)]
+      answers: [VALID_ANSWERS[0], ...alt.slice(1)],
     });
 
     const words = await t.query(api.responses.wordCloud, { eventId: EVENT_ID });
@@ -52,7 +52,7 @@ describe("submit", () => {
     const args = {
       eventId: EVENT_ID,
       deviceId: "device-0001",
-      answers: VALID_ANSWERS
+      answers: VALID_ANSWERS,
     };
     await t.mutation(api.responses.submit, args);
     expect(await t.mutation(api.responses.submit, args)).toBe("duplicate");
@@ -64,15 +64,15 @@ describe("submit", () => {
   test.each([
     ["too few answers", VALID_ANSWERS.slice(0, 4)],
     ["an option from another question", ["China", ...VALID_ANSWERS.slice(1)]],
-    ["an unknown option", ["Nope", ...VALID_ANSWERS.slice(1)]]
+    ["an unknown option", ["Nope", ...VALID_ANSWERS.slice(1)]],
   ])("rejects %s", async (_label, answers) => {
     const t = setup();
     await expect(
       t.mutation(api.responses.submit, {
         eventId: EVENT_ID,
         deviceId: "device-0001",
-        answers
-      })
+        answers,
+      }),
     ).rejects.toThrow();
   });
 
@@ -82,15 +82,15 @@ describe("submit", () => {
       t.mutation(api.responses.submit, {
         eventId: "nope",
         deviceId: "device-0001",
-        answers: VALID_ANSWERS
-      })
+        answers: VALID_ANSWERS,
+      }),
     ).rejects.toThrow("Unknown event");
     await expect(
       t.mutation(api.responses.submit, {
         eventId: EVENT_ID,
         deviceId: "x",
-        answers: VALID_ANSWERS
-      })
+        answers: VALID_ANSWERS,
+      }),
     ).rejects.toThrow("Invalid device id");
   });
 });
@@ -103,7 +103,7 @@ describe("mySubmission", () => {
 
     await t.mutation(api.responses.submit, { ...args, answers: VALID_ANSWERS });
     expect(await t.query(api.responses.mySubmission, args)).toEqual(
-      VALID_ANSWERS
+      VALID_ANSWERS,
     );
   });
 });
@@ -114,18 +114,18 @@ describe("resetEvent", () => {
     await t.mutation(api.responses.submit, {
       eventId: EVENT_ID,
       deviceId: "device-0001",
-      answers: VALID_ANSWERS
+      answers: VALID_ANSWERS,
     });
     await t.mutation(internal.admin.resetEvent, { eventId: EVENT_ID });
 
     expect(
-      await t.query(api.responses.wordCloud, { eventId: EVENT_ID })
+      await t.query(api.responses.wordCloud, { eventId: EVENT_ID }),
     ).toEqual([]);
     expect(
       await t.query(api.responses.mySubmission, {
         eventId: EVENT_ID,
-        deviceId: "device-0001"
-      })
+        deviceId: "device-0001",
+      }),
     ).toBeNull();
   });
 });
@@ -134,7 +134,7 @@ describe("simulateVotes", () => {
   test("refuses live events unless forced", async () => {
     const t = setup();
     await expect(
-      t.mutation(internal.admin.simulateVotes, { eventId: EVENT_ID, count: 1 })
+      t.mutation(internal.admin.simulateVotes, { eventId: EVENT_ID, count: 1 }),
     ).rejects.toThrow("Refusing");
   });
 
@@ -142,7 +142,7 @@ describe("simulateVotes", () => {
     const t = setup();
     await t.mutation(internal.admin.simulateVotes, {
       eventId: "demo",
-      count: 1
+      count: 1,
     });
     const words = await t.query(api.responses.wordCloud, { eventId: "demo" });
     expect(words.reduce((sum, word) => sum + word.count, 0)).toBe(5);
@@ -153,7 +153,7 @@ describe("events", () => {
   test("allow repeat votes when configured", async () => {
     const t = setup();
     const answers = (await import("../shared/events/demo")).demo.questions.map(
-      (q) => q.options[0]
+      (q) => q.options[0],
     );
     const args = { eventId: "demo", deviceId: "device-0001", answers };
     await t.mutation(api.responses.submit, args);
@@ -168,7 +168,7 @@ describe("stats", () => {
       await t.mutation(api.responses.submit, {
         eventId: EVENT_ID,
         deviceId,
-        answers: VALID_ANSWERS
+        answers: VALID_ANSWERS,
       });
     }
     const stats = await t.query(api.responses.stats, { eventId: EVENT_ID });
@@ -176,7 +176,7 @@ describe("stats", () => {
     expect(stats.tallies).toContainEqual({
       questionIndex: 3,
       option: VALID_ANSWERS[3],
-      count: 2
+      count: 2,
     });
   });
 });

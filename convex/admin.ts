@@ -36,12 +36,15 @@ export const resetEvent = internalMutation({
       await ctx.scheduler.runAfter(0, internal.admin.resetEvent, { eventId });
     }
     return null;
-  }
+  },
 });
 
 /** Pick an index, favouring earlier options so the cloud has clear winners. */
 function pickWeighted(optionCount: number, skew: number): number {
-  const weights = Array.from({ length: optionCount }, (_, i) => 1 / (i + 1) ** skew);
+  const weights = Array.from(
+    { length: optionCount },
+    (_, i) => 1 / (i + 1) ** skew,
+  );
   const total = weights.reduce((sum, w) => sum + w, 0);
   let roll = Math.random() * total;
   for (const [index, weight] of weights.entries()) {
@@ -61,7 +64,7 @@ export const simulateVotes = internalMutation({
     eventId: v.string(),
     count: v.number(),
     intervalMs: v.optional(v.number()),
-    force: v.optional(v.boolean())
+    force: v.optional(v.boolean()),
   },
   returns: v.null(),
   handler: async (ctx, { eventId, count, intervalMs = 700, force = false }) => {
@@ -69,13 +72,14 @@ export const simulateVotes = internalMutation({
     if (!event) throw new ConvexError("Unknown event.");
     if (!event.allowMultipleSubmissions && !force) {
       throw new ConvexError(
-        "Refusing to add fake votes to a live event. Pass force: true to override."
+        "Refusing to add fake votes to a live event. Pass force: true to override.",
       );
     }
     if (count <= 0) return null;
 
     const answers = event.questions.map(
-      (question) => question.options[pickWeighted(question.options.length, 0.9)]
+      (question) =>
+        question.options[pickWeighted(question.options.length, 0.9)],
     );
     await recordSubmission(ctx, eventId, `sim-${crypto.randomUUID()}`, answers);
 
@@ -84,9 +88,9 @@ export const simulateVotes = internalMutation({
         eventId,
         count: count - 1,
         intervalMs,
-        force
+        force,
       });
     }
     return null;
-  }
+  },
 });

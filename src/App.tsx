@@ -14,9 +14,15 @@ const defaultEventId =
 export function App() {
   return (
     <Routes>
-      <Route path="/" element={<Navigate to={`/${defaultEventId}`} replace />} />
+      <Route
+        path="/"
+        element={<Navigate to={`/${defaultEventId}`} replace />}
+      />
       {/* Legacy single-event links. */}
-      <Route path="/tv" element={<Navigate to={`/${defaultEventId}/tv`} replace />} />
+      <Route
+        path="/tv"
+        element={<Navigate to={`/${defaultEventId}/tv`} replace />}
+      />
       <Route
         path="/result"
         element={<Navigate to={`/${defaultEventId}/results`} replace />}

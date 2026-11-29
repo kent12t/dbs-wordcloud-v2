@@ -5,7 +5,7 @@ import { layoutWordCloud, PlacedWord } from "./wordCloudLayout";
 // Fixed-width font stand-in: 0.6em per character, 1em tall.
 const measure = (text: string, fontSize: number) => ({
   width: text.length * fontSize * 0.6,
-  height: fontSize
+  height: fontSize,
 });
 
 const words = [
@@ -14,7 +14,7 @@ const words = [
   { text: "India", count: 8 },
   { text: "ASEAN", count: 5 },
   { text: "Partly sunny", count: 3 },
-  { text: "Uncertain", count: 1 }
+  { text: "Uncertain", count: 1 },
 ];
 
 function overlap(a: PlacedWord, b: PlacedWord) {
@@ -25,7 +25,14 @@ function overlap(a: PlacedWord, b: PlacedWord) {
 }
 
 describe("layoutWordCloud", () => {
-  const base = { words, width: 800, height: 450, measure, minFontSize: 14, maxFontSize: 120 };
+  const base = {
+    words,
+    width: 800,
+    height: 450,
+    measure,
+    minFontSize: 14,
+    maxFontSize: 120,
+  };
 
   test("places every word inside the box without overlap", () => {
     const placed = layoutWordCloud(base);
@@ -46,9 +53,14 @@ describe("layoutWordCloud", () => {
   test("shrinks to fit rather than dropping words", () => {
     const many = Array.from({ length: 25 }, (_, i) => ({
       text: `Word number ${i}`,
-      count: 25 - i
+      count: 25 - i,
     }));
-    const placed = layoutWordCloud({ ...base, words: many, width: 360, height: 300 });
+    const placed = layoutWordCloud({
+      ...base,
+      words: many,
+      width: 360,
+      height: 300,
+    });
     expect(placed).toHaveLength(25);
   });
 
@@ -57,7 +69,7 @@ describe("layoutWordCloud", () => {
     const next = layoutWordCloud({
       ...base,
       words: [...words.slice(0, 5), { text: "Uncertain", count: 2 }],
-      previous: first
+      previous: first,
     });
     const moved = next.filter((w) => {
       const old = first.find((o) => o.text === w.text)!;

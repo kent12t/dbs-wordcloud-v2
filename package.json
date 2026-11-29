@@ -9,10 +9,11 @@
     "dev:backend": "convex dev",
     "build": "vite build",
     "preview": "vite preview",
-    "lint": "eslint .",
+    "lint": "eslint . && prettier --check .",
     "test": "vitest run",
     "test:single": "vitest run",
-    "type-check": "tsc -p tsconfig.json && tsc -p tsconfig.node.json && tsc -p convex"
+    "type-check": "tsc -p tsconfig.json && tsc -p tsconfig.node.json && tsc -p convex",
+    "format": "prettier --write ."
   },
   "dependencies": {
     "convex": "^1.51.0",
@@ -37,6 +38,7 @@
     "eslint-plugin-react-refresh": "^0.5.2",
     "globals": "^17.4.0",
     "postcss": "^8.5.4",
+    "prettier": "^3.10.1",
     "tailwindcss": "^3.4.17",
     "typescript": "^5.8.3",
     "typescript-eslint": "^8.57.0",

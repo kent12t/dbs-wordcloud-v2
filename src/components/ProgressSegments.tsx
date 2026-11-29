@@ -19,7 +19,7 @@ export function ProgressSegments({ total, completed }: ProgressSegmentsProps) {
           key={i}
           className={[
             "h-1 flex-1 rounded-full transition-colors duration-300",
-            i < completed ? "bg-brand-primary" : "bg-brand-border"
+            i < completed ? "bg-brand-primary" : "bg-brand-border",
           ].join(" ")}
         />
       ))}

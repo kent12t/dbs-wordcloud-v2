@@ -26,7 +26,7 @@ export function ResultPage() {
   const stats = useQuery(api.responses.stats, { eventId: event.id });
   const storedAnswers = useQuery(api.responses.mySubmission, {
     eventId: event.id,
-    deviceId: getDeviceId()
+    deviceId: getDeviceId(),
   });
   const answers = state?.answers?.length ? state.answers : storedAnswers;
   const total = stats?.totalResponses ?? 0;
@@ -37,7 +37,7 @@ export function ResultPage() {
     text: answers?.length
       ? `My take at ${event.name}: ${answers.join(", ")}.`
       : `Join the live poll at ${event.name}.`,
-    url: quizUrl
+    url: quizUrl,
   });
 
   return (
@@ -54,7 +54,8 @@ export function ResultPage() {
         </h1>
         <p className="mt-3 flex items-center gap-2 text-[15px] text-brand-muted">
           <span className="h-2 w-2 animate-live-dot rounded-full bg-brand-primary motion-reduce:animate-none" />
-          {total === 1 ? "1 response" : `${total} responses`} so far, updating live
+          {total === 1 ? "1 response" : `${total} responses`} so far, updating
+          live
         </p>
       </div>
 
@@ -72,7 +73,9 @@ export function ResultPage() {
 
       {answers?.length ? (
         <section className="mt-10">
-          <h2 className="mb-2 text-xl font-bold tracking-[-0.02em]">Your answers</h2>
+          <h2 className="mb-2 text-xl font-bold tracking-[-0.02em]">
+            Your answers
+          </h2>
           <AnswerSummary
             questions={event.questions}
             answers={answers}
@@ -115,10 +118,7 @@ export function ResultPage() {
           {isCopied ? "Link copied" : "Share"}
         </button>
         {event.allowMultipleSubmissions ? (
-          <Link
-            to={`/${event.id}`}
-            className={`${button} text-brand-muted`}
-          >
+          <Link to={`/${event.id}`} className={`${button} text-brand-muted`}>
             Answer again
           </Link>
         ) : null}
