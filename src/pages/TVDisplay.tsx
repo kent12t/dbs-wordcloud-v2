@@ -1,18 +1,18 @@
 import { useMemo } from "react";
 
 import { BrandBackground } from "../components/BrandBackground";
-import { DBSLogo } from "../components/DBSLogo";
+import { BrandLogo } from "../components/BrandLogo";
 import { WordCloud } from "../components/WordCloud";
 import { useWordCloud } from "../hooks/useWordCloud";
-import { DEFAULT_EVENT_ID } from "../../shared/events";
+import { useEvent } from "../events/eventContext";
 
 export function TVDisplay() {
-  const { words } = useWordCloud(DEFAULT_EVENT_ID);
+  const event = useEvent();
+  const { words } = useWordCloud(event.id);
 
   const quizUrl = useMemo(() => {
-    const base = window.location.origin;
-    return `${base}/`;
-  }, []);
+    return `${window.location.origin}/${event.id}`;
+  }, [event.id]);
 
   const qrSrc = useMemo(() => {
     const encoded = encodeURIComponent(quizUrl);
@@ -20,46 +20,36 @@ export function TVDisplay() {
   }, [quizUrl]);
 
   return (
-    <main className="relative h-screen overflow-hidden bg-[#0A0A0A] px-8 py-8 text-[#F0EDE8]">
+    <main className="relative h-screen overflow-hidden bg-brand-bg px-8 py-8 text-brand-text">
       <BrandBackground variant="tv" className="opacity-90" />
 
       <div className="relative mx-auto flex h-full max-w-[1920px] flex-col">
         <header className="flex items-center gap-6 pb-6">
-          <DBSLogo compact className="w-[92px]" />
+          <BrandLogo className="w-[92px]" />
 
-          <h1 className="text-[42px] font-semibold text-[#F0EDE8]">
-            DBS Global Financial Markets Event 2026
+          <h1 className="text-[42px] font-semibold text-brand-text">
+            {event.name}
           </h1>
         </header>
 
         <section className="grid min-h-0 flex-1 grid-cols-[220px_minmax(0,1fr)_320px] gap-10 pb-6">
           <aside className="flex items-center">
-            <h2 className="text-[64px] font-bold leading-[0.92] tracking-[-1.28px] text-[#CA3631]">
-              How the
-              <br />
-              Room is
-              <br />
-              Feeling
+            <h2 className="text-[64px] font-bold leading-[0.92] tracking-[-1.28px] text-brand-primary">
+              {event.copy.tvTitle}
             </h2>
           </aside>
 
-          <div className="min-h-0 rounded-[22px] border border-[#CA3631]/70 bg-[#0A0A0A] p-6">
+          <div className="min-h-0 rounded-[22px] border border-brand-primary/70 bg-brand-bg p-6">
             <WordCloud words={words} />
           </div>
 
           <aside className="flex flex-col justify-center">
-            <p className="text-[24px] font-semibold leading-[1.35] text-[#F0EDE8]">
-              These are the thoughts arising from challenges faced by every
-              leader, investor, and business owner in the room.
+            <p className="text-[24px] font-semibold leading-[1.35] text-brand-text">
+              {event.copy.tvBody}
             </p>
 
-            <p className="mt-6 text-[24px] font-semibold leading-[1.35] text-[#F0EDE8]">
-              That's why, DBS has expertly designed investment solutions to turn
-              volatility into opportunity, and insight into action.
-            </p>
-
-            <p className="mt-6 text-[36px] font-extrabold leading-none text-[#CA3631]">
-              What's on YOUR mind?
+            <p className="mt-6 text-[36px] font-extrabold leading-none text-brand-primary">
+              {event.copy.tvJoinPrompt}
             </p>
 
             <img

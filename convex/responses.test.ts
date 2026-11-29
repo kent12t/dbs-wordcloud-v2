@@ -129,3 +129,34 @@ describe("resetEvent", () => {
     ).toBeNull();
   });
 });
+
+describe("simulateVotes", () => {
+  test("refuses live events unless forced", async () => {
+    const t = setup();
+    await expect(
+      t.mutation(internal.admin.simulateVotes, { eventId: EVENT_ID, count: 1 })
+    ).rejects.toThrow("Refusing");
+  });
+
+  test("adds valid fake votes to demo events", async () => {
+    const t = setup();
+    await t.mutation(internal.admin.simulateVotes, {
+      eventId: "demo",
+      count: 1
+    });
+    const words = await t.query(api.responses.wordCloud, { eventId: "demo" });
+    expect(words.reduce((sum, word) => sum + word.count, 0)).toBe(5);
+  });
+});
+
+describe("events", () => {
+  test("allow repeat votes when configured", async () => {
+    const t = setup();
+    const answers = (await import("../shared/events/demo")).demo.questions.map(
+      (q) => q.options[0]
+    );
+    const args = { eventId: "demo", deviceId: "device-0001", answers };
+    await t.mutation(api.responses.submit, args);
+    expect(await t.mutation(api.responses.submit, args)).toBe("accepted");
+  });
+});

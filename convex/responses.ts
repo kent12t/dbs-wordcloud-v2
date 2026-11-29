@@ -1,6 +1,7 @@
 import { ConvexError, v } from "convex/values";
 
 import { mutation, query } from "./_generated/server";
+import { recordSubmission } from "./lib/tallies";
 import { getEvent } from "../shared/events";
 import { EventConfig, WordCount } from "../shared/types";
 
@@ -52,33 +53,7 @@ export const submit = mutation({
       }
     }
 
-    await ctx.db.insert("submissions", { eventId, deviceId, answers });
-
-    // Convex mutations are serializable transactions, so concurrent first votes
-    // for the same option retry instead of inserting duplicate tally rows.
-    for (const [questionIndex, option] of answers.entries()) {
-      const tally = await ctx.db
-        .query("tallies")
-        .withIndex("by_event_question_option", (q) =>
-          q
-            .eq("eventId", eventId)
-            .eq("questionIndex", questionIndex)
-            .eq("option", option)
-        )
-        .unique();
-
-      if (tally) {
-        await ctx.db.patch(tally._id, { count: tally.count + 1 });
-      } else {
-        await ctx.db.insert("tallies", {
-          eventId,
-          questionIndex,
-          option,
-          count: 1
-        });
-      }
-    }
-
+    await recordSubmission(ctx, eventId, deviceId, answers);
     return "accepted" as const;
   }
 });
