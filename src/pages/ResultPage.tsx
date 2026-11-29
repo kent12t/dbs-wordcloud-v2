@@ -1,4 +1,4 @@
-import { useMemo } from "react";
+import { useQuery } from "convex/react";
 import { Link, useLocation } from "react-router-dom";
 
 import { BrandBackground } from "../components/BrandBackground";
@@ -6,6 +6,11 @@ import { DBSLogo } from "../components/DBSLogo";
 import { ShareCard } from "../components/ShareCard";
 import { WordCloud } from "../components/WordCloud";
 import { useWordCloud } from "../hooks/useWordCloud";
+import { getDeviceId } from "../lib/deviceId";
+import { api } from "../../convex/_generated/api";
+import { DEFAULT_EVENT_ID, EVENTS } from "../../shared/events";
+
+const event = EVENTS[DEFAULT_EVENT_ID];
 
 interface ResultState {
   answers?: string[];
@@ -14,25 +19,14 @@ interface ResultState {
 export function ResultPage() {
   const location = useLocation();
   const state = (location.state as ResultState | null) ?? null;
-  const { words } = useWordCloud();
-
-  const savedAnswers = useMemo(() => {
-    if (state?.answers?.length) {
-      return state.answers;
-    }
-
-    const fromStorage = localStorage.getItem("dbs-quiz-answers");
-    if (!fromStorage) {
-      return [];
-    }
-
-    try {
-      const parsed = JSON.parse(fromStorage) as unknown;
-      return Array.isArray(parsed) ? parsed.filter((value) => typeof value === "string") : [];
-    } catch {
-      return [];
-    }
-  }, [state?.answers]);
+  const { words } = useWordCloud(event.id);
+  const storedAnswers = useQuery(api.responses.mySubmission, {
+    eventId: event.id,
+    deviceId: getDeviceId()
+  });
+  const savedAnswers = state?.answers?.length
+    ? state.answers
+    : (storedAnswers ?? []);
 
   return (
     <main className="relative min-h-screen overflow-hidden bg-[#0A0A0A] px-4 py-4 text-[#F0EDE8]">
@@ -80,6 +74,7 @@ export function ResultPage() {
             Future-Proof Your Money With DBS →
           </p>
 
+          {event.allowMultipleSubmissions ? (
           <div className="flex items-center justify-between gap-4">
             <Link
               to="/"
@@ -88,6 +83,7 @@ export function ResultPage() {
               Retry Experience →
             </Link>
           </div>
+          ) : null}
         </section>
 
         <section className="mt-8 space-y-4 px-2">
@@ -99,7 +95,7 @@ export function ResultPage() {
           </button>
 
           <div className="border border-dbs-border/70 p-2">
-            <ShareCard answers={savedAnswers} />
+            <ShareCard questions={event.questions} answers={savedAnswers} />
           </div>
         </section>
       </div>

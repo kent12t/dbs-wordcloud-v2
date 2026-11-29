@@ -4,9 +4,10 @@ import { BrandBackground } from "../components/BrandBackground";
 import { DBSLogo } from "../components/DBSLogo";
 import { WordCloud } from "../components/WordCloud";
 import { useWordCloud } from "../hooks/useWordCloud";
+import { DEFAULT_EVENT_ID } from "../../shared/events";
 
 export function TVDisplay() {
-  const { words } = useWordCloud();
+  const { words } = useWordCloud(DEFAULT_EVENT_ID);
 
   const quizUrl = useMemo(() => {
     const base = window.location.origin;

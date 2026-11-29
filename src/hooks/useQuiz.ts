@@ -1,7 +1,10 @@
-import { useMemo, useRef, useState } from "react";
+import { useRef, useState } from "react";
+import { useMutation } from "convex/react";
+import { ConvexError } from "convex/values";
 
-import { QUESTIONS } from "../../../shared/questions";
-import { AnswerSubmission } from "../../../shared/types";
+import { api } from "../../convex/_generated/api";
+import { getDeviceId } from "../lib/deviceId";
+import { EventConfig } from "../../shared/types";
 
 const ADVANCE_LOCK_MS = 400;
 
@@ -15,12 +18,11 @@ interface UseQuizResult {
   currentIndex: number;
   isSubmitting: boolean;
   error: string;
-  progressPercent: number;
   selectAnswer: (answer: string) => Promise<SelectAnswerResult>;
 }
 
-export function useQuiz(): UseQuizResult {
-  const [currentIndex, setCurrentIndex] = useState(0);
+export function useQuiz(event: EventConfig): UseQuizResult {
+  const submit = useMutation(api.responses.submit);
   const [answers, setAnswers] = useState<string[]>([]);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [error, setError] = useState("");
@@ -32,16 +34,14 @@ export function useQuiz(): UseQuizResult {
   // doesn't land on the next question's button.
   const lockedUntilRef = useRef(0);
 
-  const progressPercent = useMemo(() => {
-    return ((currentIndex + 1) / QUESTIONS.length) * 100;
-  }, [currentIndex]);
+  const questionCount = event.questions.length;
 
   const selectAnswer = async (answer: string): Promise<SelectAnswerResult> => {
     const previousAnswers = answersRef.current;
     if (
       isBusyRef.current ||
       Date.now() < lockedUntilRef.current ||
-      previousAnswers.length >= QUESTIONS.length
+      previousAnswers.length >= questionCount
     ) {
       return { isComplete: false, answers: previousAnswers };
     }
@@ -51,36 +51,26 @@ export function useQuiz(): UseQuizResult {
     answersRef.current = nextAnswers;
     setAnswers(nextAnswers);
 
-    const isLastQuestion = nextAnswers.length === QUESTIONS.length;
-    if (!isLastQuestion) {
+    if (nextAnswers.length < questionCount) {
       lockedUntilRef.current = Date.now() + ADVANCE_LOCK_MS;
-      setCurrentIndex(nextAnswers.length);
       return { isComplete: false, answers: nextAnswers };
     }
 
     isBusyRef.current = true;
     setIsSubmitting(true);
     try {
-      const payload: AnswerSubmission = { answers: nextAnswers };
-      const response = await fetch("/api/answers", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(payload)
+      // "duplicate" still counts as complete: this device already voted.
+      await submit({
+        eventId: event.id,
+        deviceId: getDeviceId(),
+        answers: nextAnswers
       });
-
-      if (!response.ok) {
-        const data = (await response.json()) as { error?: string };
-        throw new Error(data.error ?? "Submission failed.");
-      }
-
-      localStorage.setItem("dbs-quiz-answers", JSON.stringify(nextAnswers));
-
       return { isComplete: true, answers: nextAnswers };
     } catch (submissionError) {
       setError(
-        submissionError instanceof Error
-          ? submissionError.message
-          : "Unable to submit your answers."
+        submissionError instanceof ConvexError
+          ? String(submissionError.data)
+          : "We couldn’t send your answers. Check your connection and try again."
       );
       answersRef.current = previousAnswers;
       setAnswers(previousAnswers);
@@ -93,10 +83,9 @@ export function useQuiz(): UseQuizResult {
 
   return {
     answers,
-    currentIndex,
+    currentIndex: Math.min(answers.length, questionCount - 1),
     isSubmitting,
     error,
-    progressPercent,
     selectAnswer
   };
 }
