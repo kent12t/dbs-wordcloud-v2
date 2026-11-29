@@ -13,7 +13,7 @@ export function BrandLogo({ variant = "mark", className = "" }: BrandLogoProps) 
     <img
       src={image.src}
       alt={image.alt}
-      className={["h-auto object-contain", className].join(" ")}
+      className={["object-contain", className].join(" ")}
     />
   );
 }

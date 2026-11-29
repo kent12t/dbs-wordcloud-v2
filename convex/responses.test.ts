@@ -160,3 +160,23 @@ describe("events", () => {
     expect(await t.mutation(api.responses.submit, args)).toBe("accepted");
   });
 });
+
+describe("stats", () => {
+  test("counts responses and per-question tallies", async () => {
+    const t = setup();
+    for (const deviceId of ["device-0001", "device-0002"]) {
+      await t.mutation(api.responses.submit, {
+        eventId: EVENT_ID,
+        deviceId,
+        answers: VALID_ANSWERS
+      });
+    }
+    const stats = await t.query(api.responses.stats, { eventId: EVENT_ID });
+    expect(stats.totalResponses).toBe(2);
+    expect(stats.tallies).toContainEqual({
+      questionIndex: 3,
+      option: VALID_ANSWERS[3],
+      count: 2
+    });
+  });
+});

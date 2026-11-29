@@ -1,50 +1,85 @@
+import { useState } from "react";
+
 import { QuizQuestion } from "../../shared/types";
 
 interface QuestionCardProps {
   question: QuizQuestion;
-  label: string;
-  isSubmitting: boolean;
+  /** The answer given earlier, when someone steps back to this question. */
+  selected?: string;
+  isDisabled: boolean;
   onSelect: (answer: string) => void;
 }
 
+/** How long the chosen option stays highlighted before moving on. */
+const CONFIRM_MS = 220;
+
 export function QuestionCard({
   question,
-  label,
-  isSubmitting,
+  selected,
+  isDisabled,
   onSelect
 }: QuestionCardProps) {
-  return (
-    <section className="w-full px-2">
-      <p className="w-full text-center text-[12px] font-bold uppercase tracking-[-0.24px] text-brand-primary">
-        {label}
-      </p>
+  const [pending, setPending] = useState<string | null>(null);
+  const highlighted = pending ?? selected;
 
-      <h2 className="mx-auto mt-8 max-w-[334px] text-center text-[30px] font-bold leading-[0.95] tracking-[-0.9px] text-brand-text">
+  const choose = (option: string) => {
+    if (pending || isDisabled) return;
+    setPending(option);
+    window.setTimeout(() => {
+      setPending(null);
+      onSelect(option);
+    }, CONFIRM_MS);
+  };
+
+  return (
+    <section className="animate-rise motion-reduce:animate-none">
+      <p className="text-sm font-bold text-brand-primary">{question.label}</p>
+      <h2 className="mt-3 text-balance text-[28px] font-bold leading-[1.1] tracking-[-0.02em]">
         {question.prompt}
       </h2>
 
-      <div className="mx-auto mt-10 grid w-full max-w-[300px] grid-cols-2 gap-[10px]">
-        {question.options.map((option, index) => {
-          const isLast = index === question.options.length - 1;
-
+      <ul className="mt-8 space-y-2.5">
+        {question.options.map((option) => {
+          const isHighlighted = highlighted === option;
           return (
-            <button
-              key={option}
-              type="button"
-              disabled={isSubmitting}
-              onClick={() => onSelect(option)}
-              className={[
-                "min-h-[54px] bg-brand-muted px-4 py-3 text-[16px] font-normal text-brand-text",
-                "transition-colors duration-200 hover:bg-brand-muted/80 active:bg-brand-muted/60",
-                "disabled:cursor-not-allowed disabled:opacity-60",
-                isLast ? "col-span-2 mx-auto w-[140px]" : "w-[140px]"
-              ].join(" ")}
-            >
-              {option}
-            </button>
+            <li key={option}>
+              <button
+                type="button"
+                onClick={() => choose(option)}
+                disabled={isDisabled}
+                aria-pressed={isHighlighted}
+                className={[
+                  "flex min-h-14 w-full items-center justify-between gap-4 rounded-lg border px-5 text-left text-[17px] font-semibold",
+                  "transition-colors duration-150 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-primary",
+                  "disabled:opacity-60",
+                  isHighlighted
+                    ? "border-brand-primary bg-brand-primary text-brand-on-primary"
+                    : "border-brand-border bg-brand-surface active:border-brand-muted"
+                ].join(" ")}
+              >
+                {option}
+                <svg
+                  viewBox="0 0 20 20"
+                  aria-hidden="true"
+                  className={[
+                    "h-5 w-5 shrink-0 transition-opacity",
+                    isHighlighted ? "opacity-100" : "opacity-0"
+                  ].join(" ")}
+                >
+                  <path
+                    d="M4 10.5l4 4 8-9"
+                    fill="none"
+                    stroke="currentColor"
+                    strokeWidth="2.25"
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                  />
+                </svg>
+              </button>
+            </li>
           );
         })}
-      </div>
+      </ul>
     </section>
   );
 }

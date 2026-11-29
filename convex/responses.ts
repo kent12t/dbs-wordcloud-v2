@@ -94,3 +94,36 @@ export const mySubmission = query({
     return submissions?.answers ?? null;
   }
 });
+
+/** Total responses plus per-question option counts, for results pages. */
+export const stats = query({
+  args: { eventId: v.string() },
+  returns: v.object({
+    totalResponses: v.number(),
+    tallies: v.array(
+      v.object({
+        questionIndex: v.number(),
+        option: v.string(),
+        count: v.number()
+      })
+    )
+  }),
+  handler: async (ctx, { eventId }) => {
+    const rows = await ctx.db
+      .query("tallies")
+      .withIndex("by_event_question_option", (q) => q.eq("eventId", eventId))
+      .collect();
+
+    const tallies = rows.map(({ questionIndex, option, count }) => ({
+      questionIndex,
+      option,
+      count
+    }));
+    // Every submission answers question 0 exactly once.
+    const totalResponses = tallies
+      .filter((tally) => tally.questionIndex === 0)
+      .reduce((sum, tally) => sum + tally.count, 0);
+
+    return { totalResponses, tallies };
+  }
+});

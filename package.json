@@ -16,6 +16,7 @@
   },
   "dependencies": {
     "convex": "^1.51.0",
+    "qrcode": "^1.5.4",
     "react": "^18.3.1",
     "react-dom": "^18.3.1",
     "react-router-dom": "^6.30.1"
@@ -24,6 +25,7 @@
     "@edge-runtime/vm": "^5.0.0",
     "@eslint/js": "^9.39.4",
     "@types/node": "^22.15.21",
+    "@types/qrcode": "^1.5.6",
     "@types/react": "^18.3.21",
     "@types/react-dom": "^18.3.7",
     "@vitejs/plugin-react": "^4.6.0",

@@ -1,12 +1,13 @@
 import { useQuery } from "convex/react";
 import { Link, useLocation } from "react-router-dom";
 
-import { BrandBackground } from "../components/BrandBackground";
+import { AnswerSummary } from "../components/AnswerSummary";
 import { BrandLogo } from "../components/BrandLogo";
-import { ShareCard } from "../components/ShareCard";
+import { PhoneShell } from "../components/PhoneShell";
 import { WordCloud } from "../components/WordCloud";
-import { useWordCloud } from "../hooks/useWordCloud";
 import { useEvent } from "../events/eventContext";
+import { useShare } from "../hooks/useShare";
+import { useWordCloud } from "../hooks/useWordCloud";
 import { getDeviceId } from "../lib/deviceId";
 import { api } from "../../convex/_generated/api";
 
@@ -14,88 +15,114 @@ interface ResultState {
   answers?: string[];
 }
 
+const button =
+  "flex min-h-14 w-full items-center justify-center rounded-lg px-6 text-[17px] font-bold transition-opacity active:opacity-80 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-text";
+
 export function ResultPage() {
   const event = useEvent();
   const location = useLocation();
-  const state = (location.state as ResultState | null) ?? null;
+  const state = location.state as ResultState | null;
   const { words } = useWordCloud(event.id);
+  const stats = useQuery(api.responses.stats, { eventId: event.id });
   const storedAnswers = useQuery(api.responses.mySubmission, {
     eventId: event.id,
     deviceId: getDeviceId()
   });
-  const savedAnswers = state?.answers?.length
-    ? state.answers
-    : (storedAnswers ?? []);
+  const answers = state?.answers?.length ? state.answers : storedAnswers;
+  const total = stats?.totalResponses ?? 0;
+
+  const quizUrl = `${window.location.origin}/${event.id}`;
+  const { share, isCopied } = useShare({
+    title: event.name,
+    text: answers?.length
+      ? `My take at ${event.name}: ${answers.join(", ")}.`
+      : `Join the live poll at ${event.name}.`,
+    url: quizUrl
+  });
 
   return (
-    <main className="relative min-h-screen overflow-hidden bg-brand-bg px-4 py-4 text-brand-text">
-      <BrandBackground />
-
-      <div className="relative mx-auto w-full max-w-[390px] pb-12">
-        <header className="flex items-start justify-between px-2 py-3">
-          <BrandLogo className="w-10" />
-
-          <p className="max-w-[106px] text-right text-[10px] font-bold tracking-[-0.2px] text-brand-muted">
-            {event.name}
-          </p>
+    <PhoneShell
+      header={
+        <header className="flex h-10 items-center">
+          <BrandLogo className="h-9 w-auto" />
         </header>
-
-        <section className="mt-4 px-2">
-          <h1 className="text-[32px] font-extrabold leading-[0.92] tracking-[-0.64px] text-brand-primary">
-            {event.copy.resultTitle}
-          </h1>
-
-          <p className="mt-2 max-w-[250px] text-[16px] leading-snug text-brand-text">
-            Every word below is shared by someone in this room.
-          </p>
-        </section>
-
-        <section className="mt-8 px-2">
-          <div className="h-[358px] rounded-[8px] border border-brand-primary/70 bg-brand-bg p-4">
-            <WordCloud words={words} />
-          </div>
-        </section>
-
-        <section className="mt-8 space-y-5 px-2 text-[16px] leading-snug text-brand-text">
-          <p>{event.copy.resultBody}</p>
-
-          {event.copy.resultCta ? (
-            <p className="text-[13px] font-extrabold uppercase tracking-[-0.26px] text-brand-primary">
-              {event.copy.resultCta.href ? (
-                <a href={event.copy.resultCta.href} target="_blank" rel="noreferrer">
-                  {event.copy.resultCta.label} →
-                </a>
-              ) : (
-                event.copy.resultCta.label
-              )}
-            </p>
-          ) : null}
-
-          {event.allowMultipleSubmissions ? (
-          <div className="flex items-center justify-between gap-4">
-            <Link
-              to={`/${event.id}`}
-              className="text-[13px] font-extrabold uppercase tracking-[-0.26px] text-brand-primary transition-colors hover:text-brand-primary/80"
-            >
-              Retry Experience →
-            </Link>
-          </div>
-          ) : null}
-        </section>
-
-        <section className="mt-8 space-y-4 px-2">
-          <button
-            type="button"
-            className="inline-flex min-h-11 items-center justify-center bg-brand-primary px-8 py-4 text-[13px] font-semibold text-brand-text transition-colors hover:bg-brand-primary/90"
-          >
-            Share My Thoughts
-          </button>
-
-          <div className="border border-brand-border/70 p-2">
-            <ShareCard answers={savedAnswers} />
-          </div>
-        </section>
+      }
+    >
+      <div className="animate-rise pt-8 motion-reduce:animate-none">
+        <h1 className="text-balance text-[38px] font-extrabold leading-none tracking-[-0.035em]">
+          {event.copy.resultTitle}
+        </h1>
+        <p className="mt-3 flex items-center gap-2 text-[15px] text-brand-muted">
+          <span className="h-2 w-2 animate-live-dot rounded-full bg-brand-primary motion-reduce:animate-none" />
+          {total === 1 ? "1 response" : `${total} responses`} so far, updating live
+        </p>
       </div>
-    </main>
+
+      <div className="mt-6 h-[340px] rounded-xl border border-brand-border bg-brand-bg/70 p-3">
+        <WordCloud
+          words={words}
+          maxFontRatio={0.2}
+          emptyMessage="Waiting for the first answers."
+        />
+      </div>
+
+      <p className="mt-6 text-pretty text-base leading-relaxed text-brand-muted">
+        {event.copy.resultBody}
+      </p>
+
+      {answers?.length ? (
+        <section className="mt-10">
+          <h2 className="mb-2 text-xl font-bold tracking-[-0.02em]">Your answers</h2>
+          <AnswerSummary
+            questions={event.questions}
+            answers={answers}
+            tallies={stats?.tallies ?? []}
+            totalResponses={total}
+          />
+        </section>
+      ) : storedAnswers === null ? (
+        <Link
+          to={`/${event.id}`}
+          className={`${button} mt-10 bg-brand-primary text-brand-on-primary`}
+        >
+          Add your answers
+        </Link>
+      ) : null}
+
+      {event.copy.resultCta ? (
+        event.copy.resultCta.href ? (
+          <a
+            href={event.copy.resultCta.href}
+            target="_blank"
+            rel="noreferrer"
+            className="mt-10 text-lg font-bold text-brand-primary underline-offset-4 hover:underline"
+          >
+            {event.copy.resultCta.label}
+          </a>
+        ) : (
+          <p className="mt-10 text-lg font-bold text-brand-primary">
+            {event.copy.resultCta.label}
+          </p>
+        )
+      ) : null}
+
+      <div className="mt-8 space-y-3 pb-2">
+        <button
+          type="button"
+          onClick={share}
+          className={`${button} border border-brand-border bg-brand-surface text-brand-text`}
+        >
+          {isCopied ? "Link copied" : "Share"}
+        </button>
+        {event.allowMultipleSubmissions ? (
+          <Link
+            to={`/${event.id}`}
+            className={`${button} text-brand-muted`}
+          >
+            Answer again
+          </Link>
+        ) : null}
+      </div>
+    </PhoneShell>
   );
 }

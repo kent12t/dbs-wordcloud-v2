@@ -2,127 +2,119 @@ import { useState } from "react";
 import { useQuery } from "convex/react";
 import { Navigate, useNavigate } from "react-router-dom";
 
-import { BrandBackground } from "../components/BrandBackground";
 import { BrandLogo } from "../components/BrandLogo";
+import { PhoneShell } from "../components/PhoneShell";
+import { ProgressSegments } from "../components/ProgressSegments";
 import { QuestionCard } from "../components/QuestionCard";
-import { useQuiz } from "../hooks/useQuiz";
 import { useEvent } from "../events/eventContext";
+import { useQuiz } from "../hooks/useQuiz";
 import { getDeviceId } from "../lib/deviceId";
 import { api } from "../../convex/_generated/api";
 
+const primaryButton =
+  "flex min-h-14 w-full items-center justify-center rounded-lg bg-brand-primary px-6 text-[17px] font-bold text-brand-on-primary transition-opacity active:opacity-80 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-text disabled:opacity-60";
+
 export function QuizPage() {
   const event = useEvent();
-  const QUESTIONS = event.questions;
-  const [hasStarted, setHasStarted] = useState(false);
   const navigate = useNavigate();
-  const { currentIndex, isSubmitting, error, selectAnswer } = useQuiz(event);
+  const [hasStarted, setHasStarted] = useState(false);
+  const quiz = useQuiz(event);
   const previousAnswers = useQuery(api.responses.mySubmission, {
     eventId: event.id,
     deviceId: getDeviceId()
   });
 
-  const question = QUESTIONS[currentIndex];
-
-  if (previousAnswers && !event.allowMultipleSubmissions) {
+  if (previousAnswers && !event.allowMultipleSubmissions && quiz.status !== "done") {
     return <Navigate to="results" replace />;
   }
 
   const handleSelect = async (answer: string) => {
-    const result = await selectAnswer(answer);
-    if (result.isComplete) {
-      navigate("results", { state: { answers: result.answers } });
-    }
+    const submitted = await quiz.selectAnswer(answer);
+    if (submitted) navigate("results", { state: { answers: submitted } });
   };
 
   if (!hasStarted) {
     return (
-      <main className="relative min-h-screen overflow-hidden bg-brand-bg text-brand-text">
-        <BrandBackground />
-        <div className="relative mx-auto flex min-h-screen w-full max-w-[390px] flex-col items-center px-8 pb-10 pt-[68px]">
-          <div className="w-full">
-            <BrandLogo variant="full" className="w-[182px]" />
+      <PhoneShell
+        header={<BrandLogo variant="full" className="h-11 w-auto self-start" />}
+        footer={
+          <div className="space-y-3 pt-8">
+            <button type="button" onClick={() => setHasStarted(true)} className={primaryButton}>
+              {event.copy.startLabel}
+            </button>
+            <p className="text-center text-sm text-brand-muted">
+              {event.questions.length} quick questions, about a minute
+            </p>
           </div>
-
-          <div className="pointer-events-none absolute left-1/2 top-[372px] h-[304px] w-[304px] -translate-x-1/2 rounded-full border border-brand-primary/20" />
-          <div className="pointer-events-none absolute left-1/2 top-[398px] h-[252px] w-[252px] -translate-x-1/2 rounded-full border border-brand-primary/20" />
-
-          <section className="relative mt-[85px] text-center">
-            <p className="text-[12px] font-bold uppercase tracking-[-0.24px] text-brand-primary">
-              {event.name}
-            </p>
-
-            <h1 className="mt-8 text-[48px] font-extrabold uppercase leading-none tracking-[-0.96px] text-brand-text">
-              {event.copy.welcomeTitle}
-            </h1>
-
-            <p className="mx-auto mt-8 max-w-[328px] text-[13px] font-semibold leading-[1.35] text-brand-muted">
-              {event.copy.welcomeBody}
-            </p>
-          </section>
-
-          <button
-            type="button"
-            onClick={() => setHasStarted(true)}
-            className="mb-10 mt-auto inline-flex min-h-11 items-center justify-center bg-brand-primary px-8 py-4 text-[13px] font-semibold tracking-[0.02em] text-brand-text transition-colors hover:bg-brand-primary/90"
-          >
-            {event.copy.startLabel} →
-          </button>
+        }
+      >
+        <div className="mt-auto animate-rise pt-16 motion-reduce:animate-none">
+          <p className="text-sm font-bold text-brand-primary">{event.name}</p>
+          <h1 className="mt-4 text-balance text-[46px] font-extrabold leading-[0.98] tracking-[-0.035em]">
+            {event.copy.welcomeTitle}
+          </h1>
+          <p className="mt-5 text-pretty text-base leading-relaxed text-brand-muted">
+            {event.copy.welcomeBody}
+          </p>
         </div>
-      </main>
+      </PhoneShell>
     );
   }
 
-  const progressPercent = ((currentIndex + 1) / QUESTIONS.length) * 100;
+  const question = event.questions[quiz.currentIndex];
+  const isSending = quiz.status === "submitting";
 
   return (
-    <main className="relative min-h-screen overflow-hidden bg-brand-bg text-brand-text">
-      <BrandBackground className="opacity-90" />
-
-      <div className="relative mx-auto flex min-h-screen w-full max-w-[390px] flex-col px-6 pb-20 pt-4">
-        <header className="flex items-start justify-between py-3">
-          <BrandLogo className="w-10" />
-
-          <p className="max-w-[106px] text-right text-[10px] font-bold tracking-[-0.2px] text-brand-muted">
-            {event.name}
-          </p>
+    <PhoneShell
+      header={
+        <header className="space-y-4">
+          <div className="flex h-10 items-center justify-between">
+            <button
+              type="button"
+              onClick={quiz.goBack}
+              disabled={quiz.currentIndex === 0 || isSending}
+              className="-ml-2 flex items-center gap-1 rounded-md px-2 py-2 text-[15px] font-semibold text-brand-muted transition-opacity disabled:invisible focus-visible:outline focus-visible:outline-2 focus-visible:outline-brand-primary"
+            >
+              <svg viewBox="0 0 20 20" aria-hidden="true" className="h-5 w-5">
+                <path d="M12.5 4.5L7 10l5.5 5.5" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
+              </svg>
+              Back
+            </button>
+            <p className="text-[15px] text-brand-muted">
+              <span className="font-bold text-brand-text">{quiz.currentIndex + 1}</span> of{" "}
+              {event.questions.length}
+            </p>
+          </div>
+          <ProgressSegments total={event.questions.length} completed={quiz.currentIndex} />
         </header>
-
-        <div className="flex flex-1 items-center justify-center">
-          <div className="w-full pb-16">
-            {question ? (
-              <QuestionCard
-                question={question}
-                label={question.label}
-                isSubmitting={isSubmitting}
-                onSelect={handleSelect}
-              />
-            ) : null}
+      }
+      footer={
+        quiz.status === "error" ? (
+          <div role="alert" className="space-y-3 pt-6">
+            <p className="text-[15px] text-brand-text">{quiz.error}</p>
+            <button type="button" onClick={async () => {
+              const submitted = await quiz.retry();
+              if (submitted) navigate("results", { state: { answers: submitted } });
+            }} className={primaryButton}>
+              Try again
+            </button>
           </div>
-        </div>
-
-        {error ? (
-          <p className="rounded border border-brand-primary/50 bg-brand-primary/10 px-4 py-3 text-sm text-white">
-            {error}
+        ) : isSending ? (
+          <p role="status" className="pt-6 text-center text-[15px] text-brand-muted">
+            Sending your answers…
           </p>
-        ) : null}
+        ) : null
+      }
+    >
+      <div className="pt-10">
+        <QuestionCard
+          key={question.id}
+          question={question}
+          selected={quiz.answers[quiz.currentIndex]}
+          isDisabled={isSending}
+          onSelect={handleSelect}
+        />
       </div>
-
-      <div className="fixed bottom-0 left-0 w-full bg-brand-bg px-6 py-4">
-        <div className="mx-auto flex w-full max-w-[390px] items-center gap-4">
-          <span className="text-[10px] font-bold text-brand-text">
-            Question {currentIndex + 1} of {QUESTIONS.length}
-          </span>
-
-          <div className="relative h-[3px] w-full bg-brand-muted">
-            <div
-              className="h-[3px] bg-brand-primary transition-all duration-300"
-              style={{ width: `${progressPercent}%` }}
-            />
-          </div>
-
-          {isSubmitting ? <span className="sr-only">Submitting</span> : null}
-        </div>
-      </div>
-    </main>
+    </PhoneShell>
   );
 }
