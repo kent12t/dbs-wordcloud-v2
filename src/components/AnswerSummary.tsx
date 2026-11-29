@@ -18,7 +18,7 @@ export function AnswerSummary({
   questions,
   answers,
   tallies,
-  totalResponses
+  totalResponses,
 }: AnswerSummaryProps) {
   return (
     <ul className="divide-y divide-brand-border border-y border-brand-border">

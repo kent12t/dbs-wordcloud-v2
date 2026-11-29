@@ -12,17 +12,17 @@ export const dbsGfm2026: EventConfig = {
       primary: "#E2231A",
       onPrimary: "#FFFFFF",
       text: "#FFFFFF",
-      muted: "#9CA3AF"
+      muted: "#9CA3AF",
     },
     logo: {
       src: "/events/dbs-gfm-2026/logo-full.png",
-      alt: "DBS — Live more, Bank less"
+      alt: "DBS — Live more, Bank less",
     },
     logoMark: { src: "/events/dbs-gfm-2026/logo-mark.svg", alt: "DBS" },
     motif: "/events/dbs-gfm-2026/motif.png",
     fontFamily: '"Open Sans", system-ui, sans-serif',
     fontStylesheet:
-      "https://fonts.googleapis.com/css2?family=Open+Sans:wght@400;600;700;800&display=swap"
+      "https://fonts.googleapis.com/css2?family=Open+Sans:wght@400;600;700;800&display=swap",
   },
   copy: {
     welcomeTitle: "Got a burning thought?",
@@ -36,7 +36,7 @@ export const dbsGfm2026: EventConfig = {
     tvTitle: "How the room is feeling",
     tvBody:
       "Thoughts arising from the challenges faced by every leader, investor and business owner in the room.",
-    tvJoinPrompt: "What’s on your mind?"
+    tvJoinPrompt: "What’s on your mind?",
   },
   questions: [
     {
@@ -48,20 +48,21 @@ export const dbsGfm2026: EventConfig = {
         "Competitive",
         "Uncertain",
         "Shifting",
-        "Fragmented"
-      ]
+        "Fragmented",
+      ],
     },
     {
       id: "realignment",
       label: "Global Realignment",
-      prompt: "Which word best captures how the global economy is repositioning?",
+      prompt:
+        "Which word best captures how the global economy is repositioning?",
       options: [
         "Rebalancing",
         "Diversification",
         "Regionalisation",
         "Integration",
-        "Transformation"
-      ]
+        "Transformation",
+      ],
     },
     {
       id: "rates",
@@ -72,14 +73,14 @@ export const dbsGfm2026: EventConfig = {
         "Stabilising",
         "Volatile",
         "Normalising",
-        "Restrictive"
-      ]
+        "Restrictive",
+      ],
     },
     {
       id: "growth",
       label: "Regional Growth",
       prompt: "Which region do you believe will lead the next phase of growth?",
-      options: ["America", "China", "India", "ASEAN", "Global"]
+      options: ["America", "China", "India", "ASEAN", "Global"],
     },
     {
       id: "forecast",
@@ -91,8 +92,8 @@ export const dbsGfm2026: EventConfig = {
         "Cloudy",
         "Partly sunny",
         "Clearing up",
-        "Bright ahead"
-      ]
-    }
-  ]
+        "Bright ahead",
+      ],
+    },
+  ],
 };

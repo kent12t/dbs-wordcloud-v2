@@ -32,12 +32,16 @@ export function TVDisplay() {
         <header className="col-span-2 flex items-center justify-between pb-[2em]">
           <div className="flex items-center gap-[1.2em]">
             <BrandLogo className="h-[3.4em] w-auto" />
-            <p className="text-[1.7em] font-semibold tracking-[-0.01em]">{event.name}</p>
+            <p className="text-[1.7em] font-semibold tracking-[-0.01em]">
+              {event.name}
+            </p>
           </div>
           <p className="flex items-center gap-[0.6em] text-[1.4em] text-brand-muted">
             <span className="h-[0.55em] w-[0.55em] animate-live-dot rounded-full bg-brand-primary motion-reduce:animate-none" />
             <span>
-              <span className="font-bold tabular-nums text-brand-text">{total}</span>{" "}
+              <span className="font-bold tabular-nums text-brand-text">
+                {total}
+              </span>{" "}
               {total === 1 ? "response" : "responses"}
             </span>
           </p>
@@ -62,8 +66,13 @@ export function TVDisplay() {
             <p className="text-[2.1em] font-bold leading-tight tracking-[-0.02em]">
               {event.copy.tvJoinPrompt}
             </p>
-            <QrCode value={quizUrl} className="mt-[0.9em] h-[15em] w-[15em] rounded-[0.8em]" />
-            <p className="mt-[0.9em] text-[1.3em] text-brand-muted">{shortUrl}</p>
+            <QrCode
+              value={quizUrl}
+              className="mt-[0.9em] h-[15em] w-[15em] rounded-[0.8em]"
+            />
+            <p className="mt-[0.9em] text-[1.3em] text-brand-muted">
+              {shortUrl}
+            </p>
           </div>
         </aside>
       </div>

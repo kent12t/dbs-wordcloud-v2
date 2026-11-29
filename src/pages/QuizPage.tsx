@@ -21,10 +21,14 @@ export function QuizPage() {
   const quiz = useQuiz(event);
   const previousAnswers = useQuery(api.responses.mySubmission, {
     eventId: event.id,
-    deviceId: getDeviceId()
+    deviceId: getDeviceId(),
   });
 
-  if (previousAnswers && !event.allowMultipleSubmissions && quiz.status !== "done") {
+  if (
+    previousAnswers &&
+    !event.allowMultipleSubmissions &&
+    quiz.status !== "done"
+  ) {
     return <Navigate to="results" replace />;
   }
 
@@ -39,7 +43,11 @@ export function QuizPage() {
         header={<BrandLogo variant="full" className="h-11 w-auto self-start" />}
         footer={
           <div className="space-y-3 pt-8">
-            <button type="button" onClick={() => setHasStarted(true)} className={primaryButton}>
+            <button
+              type="button"
+              onClick={() => setHasStarted(true)}
+              className={primaryButton}
+            >
               {event.copy.startLabel}
             </button>
             <p className="text-center text-sm text-brand-muted">
@@ -76,31 +84,51 @@ export function QuizPage() {
               className="-ml-2 flex items-center gap-1 rounded-md px-2 py-2 text-[15px] font-semibold text-brand-muted transition-opacity disabled:invisible focus-visible:outline focus-visible:outline-2 focus-visible:outline-brand-primary"
             >
               <svg viewBox="0 0 20 20" aria-hidden="true" className="h-5 w-5">
-                <path d="M12.5 4.5L7 10l5.5 5.5" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
+                <path
+                  d="M12.5 4.5L7 10l5.5 5.5"
+                  fill="none"
+                  stroke="currentColor"
+                  strokeWidth="2"
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                />
               </svg>
               Back
             </button>
             <p className="text-[15px] text-brand-muted">
-              <span className="font-bold text-brand-text">{quiz.currentIndex + 1}</span> of{" "}
-              {event.questions.length}
+              <span className="font-bold text-brand-text">
+                {quiz.currentIndex + 1}
+              </span>{" "}
+              of {event.questions.length}
             </p>
           </div>
-          <ProgressSegments total={event.questions.length} completed={quiz.currentIndex} />
+          <ProgressSegments
+            total={event.questions.length}
+            completed={quiz.currentIndex}
+          />
         </header>
       }
       footer={
         quiz.status === "error" ? (
           <div role="alert" className="space-y-3 pt-6">
             <p className="text-[15px] text-brand-text">{quiz.error}</p>
-            <button type="button" onClick={async () => {
-              const submitted = await quiz.retry();
-              if (submitted) navigate("results", { state: { answers: submitted } });
-            }} className={primaryButton}>
+            <button
+              type="button"
+              onClick={async () => {
+                const submitted = await quiz.retry();
+                if (submitted)
+                  navigate("results", { state: { answers: submitted } });
+              }}
+              className={primaryButton}
+            >
               Try again
             </button>
           </div>
         ) : isSending ? (
-          <p role="status" className="pt-6 text-center text-[15px] text-brand-muted">
+          <p
+            role="status"
+            className="pt-6 text-center text-[15px] text-brand-muted"
+          >
             Sending your answers…
           </p>
         ) : null

@@ -19,7 +19,7 @@ export const submit = mutation({
   args: {
     eventId: v.string(),
     deviceId: v.string(),
-    answers: v.array(v.string())
+    answers: v.array(v.string()),
   },
   returns: v.union(v.literal("accepted"), v.literal("duplicate")),
   handler: async (ctx, { eventId, deviceId, answers }) => {
@@ -31,7 +31,7 @@ export const submit = mutation({
 
     if (answers.length !== event.questions.length) {
       throw new ConvexError(
-        `Expected ${event.questions.length} answers, got ${answers.length}.`
+        `Expected ${event.questions.length} answers, got ${answers.length}.`,
       );
     }
 
@@ -45,7 +45,7 @@ export const submit = mutation({
       const existing = await ctx.db
         .query("submissions")
         .withIndex("by_event_device", (q) =>
-          q.eq("eventId", eventId).eq("deviceId", deviceId)
+          q.eq("eventId", eventId).eq("deviceId", deviceId),
         )
         .first();
       if (existing) {
@@ -55,7 +55,7 @@ export const submit = mutation({
 
     await recordSubmission(ctx, eventId, deviceId, answers);
     return "accepted" as const;
-  }
+  },
 });
 
 /** Vote counts per word across all questions, highest first. */
@@ -76,7 +76,7 @@ export const wordCloud = query({
     return [...counts.entries()]
       .map(([text, count]) => ({ text, count }))
       .sort((a, b) => b.count - a.count || a.text.localeCompare(b.text));
-  }
+  },
 });
 
 /** The answers this device submitted for the event, if any. */
@@ -87,12 +87,12 @@ export const mySubmission = query({
     const submissions = await ctx.db
       .query("submissions")
       .withIndex("by_event_device", (q) =>
-        q.eq("eventId", eventId).eq("deviceId", deviceId)
+        q.eq("eventId", eventId).eq("deviceId", deviceId),
       )
       .order("desc")
       .first();
     return submissions?.answers ?? null;
-  }
+  },
 });
 
 /** Total responses plus per-question option counts, for results pages. */
@@ -104,9 +104,9 @@ export const stats = query({
       v.object({
         questionIndex: v.number(),
         option: v.string(),
-        count: v.number()
-      })
-    )
+        count: v.number(),
+      }),
+    ),
   }),
   handler: async (ctx, { eventId }) => {
     const rows = await ctx.db
@@ -117,7 +117,7 @@ export const stats = query({
     const tallies = rows.map(({ questionIndex, option, count }) => ({
       questionIndex,
       option,
-      count
+      count,
     }));
     // Every submission answers question 0 exactly once.
     const totalResponses = tallies
@@ -125,5 +125,5 @@ export const stats = query({
       .reduce((sum, tally) => sum + tally.count, 0);
 
     return { totalResponses, tallies };
-  }
+  },
 });

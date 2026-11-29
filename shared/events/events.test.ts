@@ -12,7 +12,7 @@ describe.each(Object.values(EVENTS))("event $id", (event) => {
   test("has questions with unique ids and at least two unique options", () => {
     expect(event.questions.length).toBeGreaterThan(0);
     expect(new Set(event.questions.map((q) => q.id)).size).toBe(
-      event.questions.length
+      event.questions.length,
     );
     for (const question of event.questions) {
       expect(question.options.length).toBeGreaterThanOrEqual(2);

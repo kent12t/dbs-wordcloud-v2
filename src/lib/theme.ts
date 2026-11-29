@@ -7,7 +7,7 @@ const COLOR_VARS: Record<keyof ThemeColors, string> = {
   primary: "--color-primary",
   onPrimary: "--color-on-primary",
   text: "--color-text",
-  muted: "--color-muted"
+  muted: "--color-muted",
 };
 
 /** "#E2231A" -> "226 35 26", the format Tailwind's <alpha-value> needs. */
@@ -36,7 +36,7 @@ export function applyBrand(brand: EventBrand): void {
   for (const [key, cssVar] of Object.entries(COLOR_VARS)) {
     root.style.setProperty(
       cssVar,
-      hexToChannels(brand.colors[key as keyof ThemeColors])
+      hexToChannels(brand.colors[key as keyof ThemeColors]),
     );
   }
   root.style.setProperty("--font-sans", brand.fontFamily);
@@ -47,7 +47,7 @@ export function applyBrand(brand: EventBrand): void {
   setLink("icon", "brand-favicon", brand.logoMark.src);
 
   let themeColor = document.querySelector<HTMLMetaElement>(
-    'meta[name="theme-color"]'
+    'meta[name="theme-color"]',
   );
   if (!themeColor) {
     themeColor = document.createElement("meta");

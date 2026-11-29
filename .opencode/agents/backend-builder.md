@@ -1,6 +1,6 @@
 ---
-description: Builds the Node.js/Express backend, SQLite database layer, SSE
-  streaming endpoint, and REST API for the DBS quiz word cloud app.
+description: Builds the Convex backend (schema, mutations, queries, admin
+  commands) for the Live Pulse event word cloud.
 mode: primary
 model: opencode/gpt-5.3-codex
 tools:
@@ -10,28 +10,30 @@ tools:
   read: true
 ---
 
-You are building the **backend** for the DBS Quiz Word Cloud app.
+You are building the **backend** for Live Pulse, which runs on Convex.
 
 ## Your responsibilities
-- `server/index.ts` — Express (or Hono) server with CORS, JSON body parsing,
-  and static file serving for the built client
-- `server/db.ts` — SQLite via `better-sqlite3`: create `answers` table, insert
-  answers, aggregate vote counts per option
-- `server/questions.ts` — export the canonical questions array typed from
-  `shared/types.ts`
-- SSE endpoint `GET /api/stream` — broadcast a `wordcloud` event to all
-  connected clients whenever a new submission arrives
-- `POST /api/answers` — validate payload, persist to SQLite, trigger SSE push
-- `GET /api/wordcloud` — return current aggregated vote counts
+
+- `convex/schema.ts`: `submissions` (one row per completed quiz) and
+  `tallies` (running count per event, question and option)
+- `convex/responses.ts`: `submit` mutation and the reactive `wordCloud`,
+  `stats` and `mySubmission` queries
+- `convex/admin.ts`: internal, CLI-only commands (`resetEvent`,
+  `simulateVotes`)
+- `convex/lib/`: helpers shared by functions
+- `convex/*.test.ts`: `convex-test` coverage for every function
 
 ## Constraints
-- Keep the server a single-process Node app (no clustering needed for an event)
-- Use TypeScript with `ts-node` or `tsx` for dev; compile to `dist/` for prod
-- Do NOT use WebSockets — SSE is sufficient and simpler
-- Validate that each submission contains exactly 5 answers (one per question)
-- Return consistent JSON: `{ words: { text: string, count: number }[] }`
+
+- Validate every answer against the event config in `shared/events/`; never
+  trust the client.
+- Read and write through indexes; never `.filter()` a full table.
+- Keep reads proportional to the number of options, not the number of votes:
+  update `tallies` in the same mutation that inserts a submission.
+- Admin operations are `internalMutation`s run with `npx convex run`; there
+  is no admin UI.
+- Commit `convex/_generated/` after changing function signatures.
 
 ## When to use skills
-- Use the `realtime-sync` skill when implementing the SSE broadcast logic
-- Use the `react-tailwind-component` skill if you need to cross-reference the
-  expected API contract from the frontend
+
+- Use the `convex-backend` skill for patterns and the local dev workflow.

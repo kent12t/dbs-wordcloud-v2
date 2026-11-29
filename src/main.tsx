@@ -13,7 +13,7 @@ if (!convexUrl) {
   root.render(
     <p className="p-8 text-white">
       Missing VITE_CONVEX_URL. Run <code>npm run dev</code> to start Convex.
-    </p>
+    </p>,
   );
 } else {
   const convex = new ConvexReactClient(convexUrl);
@@ -24,6 +24,6 @@ if (!convexUrl) {
           <App />
         </BrowserRouter>
       </ConvexProvider>
-    </React.StrictMode>
+    </React.StrictMode>,
   );
 }

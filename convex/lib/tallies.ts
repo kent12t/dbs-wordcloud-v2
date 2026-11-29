@@ -5,7 +5,7 @@ export async function recordSubmission(
   ctx: MutationCtx,
   eventId: string,
   deviceId: string,
-  answers: string[]
+  answers: string[],
 ): Promise<void> {
   await ctx.db.insert("submissions", { eventId, deviceId, answers });
 
@@ -18,7 +18,7 @@ export async function recordSubmission(
         q
           .eq("eventId", eventId)
           .eq("questionIndex", questionIndex)
-          .eq("option", option)
+          .eq("option", option),
       )
       .unique();
 
@@ -29,7 +29,7 @@ export async function recordSubmission(
         eventId,
         questionIndex,
         option,
-        count: 1
+        count: 1,
       });
     }
   }

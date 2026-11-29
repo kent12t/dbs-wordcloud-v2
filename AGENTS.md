@@ -1,136 +1,132 @@
-# DBS Quiz Word Cloud — Project Rules & Guidelines
+# Live Pulse — Project Rules & Guidelines
 
-## Project Overview
-An interactive event experience for the DBS Global Financial Markets Event 2026.
-- **Quiz app**: Mobile-first, phone-facing experience with 5 questions.
-- **Word cloud display**: TV-facing, live-updating visualization that aggregates 
-  all attendee answers into a proportional, animated word cloud.
+## Project overview
 
-## Tech Stack
-- **Framework**: React (Vite) with TypeScript.
-- **Styling**: Tailwind CSS v3 (no raw CSS unless for custom animations).
-- **Realtime**: Server-Sent Events (SSE) for the TV display; REST for submissions.
-- **Backend**: Node.js + Express (lightweight).
-- **Database**: SQLite via `better-sqlite3` (simple, zero-config persistence).
-- **Word Cloud**: Custom SVG/DOM renderer using a spiral layout algorithm.
+A white-label live word cloud for events. The first client is the **DBS Global
+Financial Markets Event 2026**.
 
-## Development Workflow
-Use the following commands for common development tasks:
-- `npm install`: Install dependencies for both client and server.
-- `npm run dev`: Start both Vite (frontend) and Express (backend) dev servers concurrently.
-- `npm run build`: Build the frontend and backend for production.
-- `npm run lint`: Run ESLint and Prettier to check for code style issues.
-- `npm run test`: Run the test suite using Vitest.
-- `npm run test:single -- path/to/file.test.ts`: Execute a single test file.
-- `npm run type-check`: Run TypeScript compiler to check for type errors.
-- `npm run db:setup`: Initialize the SQLite database schema.
+- **Phone quiz**: mobile-first, one multiple-choice question per screen.
+- **Results page**: the live cloud plus the person's answers and how many
+  agreed.
+- **TV display**: fullscreen, live-updating word cloud with a QR code.
 
-## Code Style & Standards
+## Tech stack
 
-### 1. Imports & Exports
-- Use **named exports** for components and utilities for better tree-shaking and consistency.
-- Group imports:
-  1. React and third-party libraries.
-  2. Components and hooks.
-  3. Utilities and shared types.
-  4. Styles/Tailwind (if applicable).
-- Avoid barrel files (index.ts) for components unless they export multiple related sub-components.
+- **Frontend**: React 18 (Vite) with TypeScript.
+- **Styling**: Tailwind CSS v3 only; brand colours via `brand-*` tokens.
+- **Backend, database and realtime**: Convex. Clients subscribe with
+  `useQuery`; never poll.
+- **Tests**: Vitest; `convex-test` for Convex functions.
+- **Hosting**: static frontend on Vercel, built with `npx convex deploy`.
 
-### 2. TypeScript & Types
-- **No `any` types**: Explicitly define all types or use `unknown` if necessary.
-- **Shared types**: All cross-boundary types (API payloads, DB records) must reside in `shared/types.ts`.
-- Use interfaces for object shapes and types for unions/intersections.
-- Prefix interfaces with `I` (e.g., `IAnswer`) or omit prefixes consistently; preference is for no prefix.
+## Development workflow
 
-### 3. Naming Conventions
-- **PascalCase**: Components, Types, Interfaces, Enums.
-- **camelCase**: Functions, variables, hooks, filenames (except components).
-- **kebab-case**: Folders, non-TS files (images, JSON).
-- Boolean variables should start with `is`, `has`, or `should` (e.g., `isSubmitting`).
+- `npm install`: install dependencies.
+- `npm run dev`: start Convex and Vite together.
+- `npm run build`: production build of the frontend.
+- `npm run lint`: ESLint and Prettier check. `npm run format` fixes formatting.
+- `npm run type-check`: TypeScript for app, configs and `convex/`.
+- `npm run test`: run all tests.
+- `npm run test:single -- path/to/file.test.ts`: run one test file.
+- `npx convex run admin:resetEvent '{"eventId":"<id>"}'`: clear an event.
+- `npx convex run admin:simulateVotes '{"eventId":"demo","count":60}'`: fake
+  live votes (demo events only unless `force: true`).
 
-### 4. React & Tailwind
-- Use functional components with the `React.FC` type or standard function declarations.
-- Keep components small and focused on a single responsibility.
-- **Tailwind Only**: No external CSS files. Use `clsx` or `tailwind-merge` for dynamic classes.
-- Mobile-first approach: Use `sm:`, `md:`, `lg:` prefixes for responsive design.
+## Code style & standards
 
-### 5. Error Handling
-- **API**: Return `{ error: string }` on failure with appropriate status codes (400, 401, 500).
-- **Frontend**: Use `try/catch` in async hooks. Display user-friendly error messages via a toast or inline warning.
-- **Database**: Ensure `better-sqlite3` operations are wrapped in transactions if multiple writes occur.
+### Imports & exports
 
-## Project Structure
+- Use **named exports** for components and utilities (Convex functions and
+  `schema.ts` follow Convex conventions).
+- Group imports: React and third-party; components and hooks; utilities and
+  shared types.
+- No barrel files for components.
+
+### TypeScript
+
+- No `any`. Use `unknown` and narrow.
+- Cross-boundary types (event config, API shapes) live in `shared/types.ts`.
+- Interfaces for object shapes, types for unions. No `I` prefix.
+
+### Naming
+
+- **PascalCase**: components, types, interfaces.
+- **camelCase**: functions, variables, hooks, non-component filenames.
+- **kebab-case**: folders under `public/`, event ids, asset filenames.
+- Booleans start with `is`, `has` or `should`.
+
+### React & Tailwind
+
+- Function components, small and single-purpose.
+- No CSS files beyond `src/index.css` (Tailwind layers and theme defaults).
+- Never hardcode hex colours or event copy in components; read colours from
+  `brand-*` tokens and text from `useEvent()`.
+- Phone screens are mobile-first; TV sizes use `em` against
+  `min(1vw, 1.78vh)`.
+
+### Errors
+
+- Convex: throw `ConvexError("message")` for user-facing failures; validate
+  every argument with `v.*`.
+- Frontend: catch async failures and show a clear inline message with a way to
+  retry.
+- Writes that must happen together go in one mutation (Convex mutations are
+  transactions).
+
+## Project structure
+
 ```text
-dbs-quiz-wordcloud/
-├── server/
-│   ├── index.ts          # Express server + SSE logic
-│   ├── db.ts             # SQLite schema and queries
-│   └── questions.ts      # Canonical question list
-├── client/
-│   ├── src/
-│   │   ├── pages/
-│   │   │   ├── QuizPage.tsx       # Mobile quiz flow
-│   │   │   ├── ResultPage.tsx     # Summary + shared word cloud
-│   │   │   └── TVDisplay.tsx      # Fullscreen TV view
-│   │   ├── components/
-│   │   │   ├── WordCloud.tsx      # Animated word cloud component
-│   │   │   ├── QuestionCard.tsx   # Quiz UI primitive
-│   │   │   └── ShareCard.tsx      # Personal results summary
-│   │   ├── hooks/
-│   │   │   ├── useQuiz.ts         # Quiz state machine
-│   │   │   └── useWordCloud.ts    # SSE stream management
-│   │   ├── App.tsx
-│   │   └── main.tsx
-│   ├── index.html
-│   └── vite.config.ts
-├── shared/
-│   └── types.ts           # Shared TypeScript interfaces
-└── AGENTS.md
+convex/
+  schema.ts            submissions + tallies tables
+  responses.ts         submit, wordCloud, stats, mySubmission
+  admin.ts             resetEvent, simulateVotes (internal, CLI only)
+  lib/tallies.ts       shared write path
+shared/
+  types.ts             EventConfig and other shared types
+  events/              one config per event; index.ts registers them
+public/events/<id>/    logos and images per event
+src/
+  pages/               QuizPage, ResultPage, TVDisplay, NotFoundPage
+  components/          WordCloud, QuestionCard, AnswerSummary, QrCode, ...
+  hooks/               useQuiz, useWordCloud, useShare
+  events/              EventLayout and useEvent
+  lib/                 theme, deviceId, wordCloudLayout
 ```
 
-## Routes & API Endpoints
-- `/` — QuizPage (Mobile-first quiz).
-- `/tv` — TVDisplay (Fullscreen word cloud for TV screens).
-- `/result` — ResultPage (Displayed after quiz completion).
-- `POST /api/answers`: Submit user responses (validates 5 answers).
-- `GET /api/wordcloud`: Fetch current snapshot of word frequencies.
-- `GET /api/stream`: SSE stream that pushes updates whenever a quiz is finished.
+## Routes
 
-## DBS Brand Guidelines
-- **Background**: `#111111` (Near-black).
-- **Primary Red**: `#E2231A`.
-- **Text**: `#FFFFFF` (Main) / `#9CA3AF` (Muted).
-- **Cards/Surface**: `#1F1F1F`.
-- **Border**: `#2D2D2D`.
+- `/` redirects to `/<VITE_DEFAULT_EVENT>`; `/tv` and `/result` redirect to
+  the default event's TV and results pages.
+- `/:eventId`: quiz. `/:eventId/results`: results. `/:eventId/tv`: TV.
 
-## Questions (Source of Truth)
-1. **Geopolitical Shifts**: "Which word best describes today’s geopolitical landscape?"
-   *Multi-polar | Competitive | Uncertain | Shifting | Fragmented*
-2. **Global Realignment**: "Which word best captures how the global economy is repositioning?"
-   *Rebalancing | Diversification | Regionalisation | Integration | Transformation*
-3. **Interest Rates**: "Which word best reflects today’s interest rate environment?"
-   *Elevated | Stabilising | Volatile | Normalising | Restrictive*
-4. **Regional Growth**: "Which region do you believe will lead the next phase of growth?"
-   *America | China | India | ASEAN | Global*
-5. **Final Future**: "If the financial markets had a weather forecast today, what would it be?"
-   *Stormy | Cloudy | Partly sunny | Clearing up | Bright ahead*
+## Events (source of truth)
 
-## Word Cloud Logic
-- Word size is proportional to vote count: `14 + (count / maxCount) * (maxSize - 14)`.
-- Highest-voted word is colored in **DBS Red** (`#E2231A`).
-- Implement an Archimedean spiral to position words without overlap.
-- Use CSS transitions for smooth scaling and movement when new votes arrive.
+Questions, labels, options, copy and branding live in `shared/events/<id>.ts`.
+That file is the single source of truth; components and Convex both read it.
+Never change an option's text for an event that has live votes — tallies are
+keyed by option text.
 
-## Agent-Specific Instructions
-- **Skills Usage**: Always utilize the provided skills in `.opencode/skills/` for complex logic (e.g., word cloud rendering, SSE setup).
-- **Mobile/TV Optimization**:
-  - The `QuizPage` MUST be mobile-first and optimized for vertical touch interaction.
-  - The `TVDisplay` MUST be fullscreen-optimized (1080p) with no scrolling or interactive elements besides the live word cloud.
-- **Canonical Source**: Always refer to the question list in this file as the single source of truth for labels and options.
-- **State Consistency**: Ensure the client-side state is updated via SSE events rather than polling for the TV display.
+The DBS event (`shared/events/dbsGfm2026.ts`) uses the DBS brand palette:
+background `#111111`, surface `#1F1F1F`, border `#2D2D2D`, primary `#E2231A`,
+text `#FFFFFF`, muted `#9CA3AF`.
 
-## Formatting Rules
-- Follow Prettier defaults (print width 80).
-- No `any` types; everything must be defined in `shared/types.ts`.
-- All shell commands must be copy-pasteable without `$` prompts.
-- Use standard Prettier/ESLint rules for code style.
+## Word cloud
+
+- Layout is the pure function `layoutWordCloud` in
+  `src/lib/wordCloudLayout.ts`; keep it DOM-free and tested.
+- Size is linear in vote share between min and max size; the top word uses
+  the primary colour.
+- Words keep their previous positions where possible; the cloud shrinks to fit
+  instead of dropping words.
+
+## Agent-specific instructions
+
+- Use the skills in `.opencode/skills/` for the word cloud, Convex backend and
+  component patterns.
+- The TV display must stay non-interactive with no scrolling.
+- Commit `convex/_generated/` whenever Convex function signatures change.
+
+## Formatting
+
+- Prettier defaults (print width 80); run `npm run format`.
+- Shell commands in docs must be copy-pasteable without `$` prompts.

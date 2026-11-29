@@ -10,40 +10,35 @@ tools:
   read: true
 ---
 
-You are building the **frontend** for the DBS Quiz Word Cloud app.
+You are building the **frontend** for Live Pulse, a white-label live word
+cloud for events.
 
 ## Your responsibilities
-- `client/src/pages/QuizPage.tsx` — mobile-first 5-step quiz
-- `client/src/pages/TVDisplay.tsx` — fullscreen TV word cloud
-- `client/src/pages/ResultPage.tsx` — post-quiz results + share
-- `client/src/components/WordCloud.tsx` — custom animated word cloud renderer
-- `client/src/components/QuestionCard.tsx` — single question UI
-- `client/src/components/ShareCard.tsx` — user answers summary card
-- `client/src/hooks/useQuiz.ts` — local quiz state machine
-- `client/src/hooks/useWordCloud.ts` — SSE subscription hook
-- `client/src/App.tsx` — routing (React Router v6)
-- `vite.config.ts` — proxy `/api` to backend in dev
+
+- `src/pages/QuizPage.tsx`: mobile-first quiz (welcome, questions, send)
+- `src/pages/ResultPage.tsx`: live cloud, the person's answers with room
+  agreement, share
+- `src/pages/TVDisplay.tsx`: fullscreen, non-interactive TV view
+- `src/components/`: `WordCloud`, `QuestionCard`, `AnswerSummary`, `QrCode`,
+  `PhoneShell`, `BrandLogo`, `BrandBackground`, `ProgressSegments`
+- `src/hooks/`: `useQuiz` (quiz state), `useWordCloud` (Convex query),
+  `useShare`
+- `src/events/`: route-level event context; `src/lib/theme.ts` applies brands
 
 ## Design rules
-- DBS colour palette as defined in AGENTS.md — use Tailwind config extension
-- Mobile quiz: full viewport, dark bg, no horizontal scroll
-- TV display: landscape-optimised, no scrollbars, fills 1920×1080
-- Button grid for 5 options: `grid-cols-2` with last item `col-span-2` centred
-- Progress bar: fixed bottom, thin red bar, width driven by current step / 5
-- Immediate advance on option select (no confirm button)
-- Tailwind only — avoid inline styles except for dynamic font-size in WordCloud
 
-## Word cloud implementation
-- Use `client/src/components/WordCloud.tsx` — custom, no library
-- Accept `words: { text: string, count: number }[]` as props
-- Compute font sizes: `14 + (count / maxCount) * (maxSize - 14)` where
-  maxSize = 72
-- Highest-count word: text colour `#E2231A`, others: white, muted greys for
-  lower-rank words
-- Place words using a simple outward spiral from centre — pure JS, no d3
-- Animate changes: CSS `transition-all duration-700` on each word span
+- Colours come only from Tailwind `brand-*` tokens, which map to the event's
+  CSS variables. Never hardcode hex values in components.
+- Copy, labels and questions come from the event config in `shared/events/`.
+- Phone: one column, full-width answer rows at least 56px tall, no
+  horizontal scroll at 360px, safe-area padding.
+- TV: size everything in `em` against the root's `min(1vw, 1.78vh)` so 1080p
+  and 4K match; no scrollbars, no interactive elements.
+- Sentence case everywhere; no all-caps labels.
+- Motion only for feedback (answer confirm, a word gaining votes); respect
+  `prefers-reduced-motion`.
 
 ## When to use skills
-- Use `word-cloud-renderer` skill when building `WordCloud.tsx`
-- Use `react-tailwind-component` skill for any reusable component patterns
-- Use `realtime-sync` skill when implementing `useWordCloud.ts`
+
+- Use `word-cloud-renderer` when changing the cloud.
+- Use `react-tailwind-component` for reusable component patterns.

@@ -12,7 +12,11 @@ export function QrCode({ value, className = "" }: QrCodeProps) {
 
   useEffect(() => {
     let isCancelled = false;
-    QRCode.toString(value, { type: "svg", margin: 0, errorCorrectionLevel: "M" })
+    QRCode.toString(value, {
+      type: "svg",
+      margin: 0,
+      errorCorrectionLevel: "M",
+    })
       .then((markup) => {
         if (!isCancelled) setSvg(markup);
       })
@@ -28,7 +32,10 @@ export function QrCode({ value, className = "" }: QrCodeProps) {
     <div
       role="img"
       aria-label={`QR code for ${value}`}
-      className={["bg-white p-[6%] [&_svg]:h-full [&_svg]:w-full", className].join(" ")}
+      className={[
+        "bg-white p-[6%] [&_svg]:h-full [&_svg]:w-full",
+        className,
+      ].join(" ")}
       dangerouslySetInnerHTML={{ __html: svg }}
     />
   );
