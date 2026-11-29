@@ -8,84 +8,80 @@ import { EventConfig } from "../../shared/types";
 
 const ADVANCE_LOCK_MS = 400;
 
-interface SelectAnswerResult {
-  isComplete: boolean;
-  answers: string[];
-}
+export type QuizStatus = "answering" | "submitting" | "error" | "done";
 
 interface UseQuizResult {
   answers: string[];
   currentIndex: number;
-  isSubmitting: boolean;
+  status: QuizStatus;
   error: string;
-  selectAnswer: (answer: string) => Promise<SelectAnswerResult>;
+  /** Records an answer; resolves to the submitted answers once sent. */
+  selectAnswer: (answer: string) => Promise<string[] | null>;
+  goBack: () => void;
+  retry: () => Promise<string[] | null>;
 }
 
 export function useQuiz(event: EventConfig): UseQuizResult {
   const submit = useMutation(api.responses.submit);
-  const [answers, setAnswers] = useState<string[]>([]);
-  const [isSubmitting, setIsSubmitting] = useState(false);
-  const [error, setError] = useState("");
-  // Refs give the handler the latest values synchronously, so a fast double
-  // tap can't record one answer while advancing two questions.
-  const answersRef = useRef<string[]>([]);
-  const isBusyRef = useRef(false);
-  // Ignore taps briefly after advancing, so the second half of a double tap
-  // doesn't land on the next question's button.
-  const lockedUntilRef = useRef(0);
-
   const questionCount = event.questions.length;
+  const [answers, setAnswers] = useState<string[]>([]);
+  const [currentIndex, setCurrentIndex] = useState(0);
+  const [status, setStatus] = useState<QuizStatus>("answering");
+  const [error, setError] = useState("");
+  // Mirrors of state for synchronous checks in handlers, so a fast double tap
+  // can't record one answer while advancing two questions.
+  const live = useRef({ answers: [] as string[], index: 0, isBusy: false, lockedUntil: 0 });
 
-  const selectAnswer = async (answer: string): Promise<SelectAnswerResult> => {
-    const previousAnswers = answersRef.current;
-    if (
-      isBusyRef.current ||
-      Date.now() < lockedUntilRef.current ||
-      previousAnswers.length >= questionCount
-    ) {
-      return { isComplete: false, answers: previousAnswers };
-    }
-
+  const send = async (finalAnswers: string[]): Promise<string[] | null> => {
+    live.current.isBusy = true;
+    setStatus("submitting");
     setError("");
-    const nextAnswers = [...previousAnswers, answer];
-    answersRef.current = nextAnswers;
+    try {
+      // "duplicate" also counts as done: this device already voted.
+      await submit({ eventId: event.id, deviceId: getDeviceId(), answers: finalAnswers });
+      setStatus("done");
+      return finalAnswers;
+    } catch (submitError) {
+      setError(
+        submitError instanceof ConvexError
+          ? String(submitError.data)
+          : "Your answers weren’t sent. Check your connection, then try again."
+      );
+      setStatus("error");
+      return null;
+    } finally {
+      live.current.isBusy = false;
+    }
+  };
+
+  const selectAnswer = async (answer: string): Promise<string[] | null> => {
+    const state = live.current;
+    if (state.isBusy || Date.now() < state.lockedUntil) return null;
+
+    const nextAnswers = [...state.answers];
+    nextAnswers[state.index] = answer;
+    state.answers = nextAnswers;
     setAnswers(nextAnswers);
 
-    if (nextAnswers.length < questionCount) {
-      lockedUntilRef.current = Date.now() + ADVANCE_LOCK_MS;
-      return { isComplete: false, answers: nextAnswers };
+    if (state.index < questionCount - 1) {
+      state.index += 1;
+      state.lockedUntil = Date.now() + ADVANCE_LOCK_MS;
+      setCurrentIndex(state.index);
+      return null;
     }
-
-    isBusyRef.current = true;
-    setIsSubmitting(true);
-    try {
-      // "duplicate" still counts as complete: this device already voted.
-      await submit({
-        eventId: event.id,
-        deviceId: getDeviceId(),
-        answers: nextAnswers
-      });
-      return { isComplete: true, answers: nextAnswers };
-    } catch (submissionError) {
-      setError(
-        submissionError instanceof ConvexError
-          ? String(submissionError.data)
-          : "We couldn’t send your answers. Check your connection and try again."
-      );
-      answersRef.current = previousAnswers;
-      setAnswers(previousAnswers);
-      return { isComplete: false, answers: previousAnswers };
-    } finally {
-      isBusyRef.current = false;
-      setIsSubmitting(false);
-    }
+    return send(nextAnswers);
   };
 
-  return {
-    answers,
-    currentIndex: Math.min(answers.length, questionCount - 1),
-    isSubmitting,
-    error,
-    selectAnswer
+  const goBack = () => {
+    const state = live.current;
+    if (state.isBusy || state.index === 0) return;
+    state.index -= 1;
+    setCurrentIndex(state.index);
+    setStatus("answering");
+    setError("");
   };
+
+  const retry = () => send(live.current.answers);
+
+  return { answers, currentIndex, status, error, selectAnswer, goBack, retry };
 }
