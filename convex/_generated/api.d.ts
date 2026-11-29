@@ -9,6 +9,7 @@
  */
 
 import type * as admin from "../admin.js";
+import type * as lib_tallies from "../lib/tallies.js";
 import type * as responses from "../responses.js";
 
 import type {
@@ -19,6 +20,7 @@ import type {
 
 declare const fullApi: ApiFromModules<{
   admin: typeof admin;
+  "lib/tallies": typeof lib_tallies;
   responses: typeof responses;
 }>;
 

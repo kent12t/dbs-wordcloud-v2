@@ -18,7 +18,6 @@ interface PlacedWord extends WordCount {
   isHidden: boolean;
 }
 
-const FONT_FAMILY = '"Open Sans", system-ui, sans-serif';
 const FONT_WEIGHT = 800;
 
 let measureContext: CanvasRenderingContext2D | null = null;
@@ -31,17 +30,13 @@ function getMeasureContext(): CanvasRenderingContext2D | null {
   return measureContext;
 }
 
-const COLORS = [
-  "#E2231A", // DBS red — top word
-  "#FFFFFF",
-  "#F0EDE8",
-  "#D1D5DB",
-  "#9CA3AF",
-  "#6B7280",
-];
+// Top word in the brand colour, the rest fading by rank.
+const TEXT_ALPHAS = [1, 0.92, 0.8, 0.68, 0.56];
 
 function wordColor(index: number): string {
-  return COLORS[Math.min(index, COLORS.length - 1)];
+  if (index === 0) return "rgb(var(--color-primary))";
+  const alpha = TEXT_ALPHAS[Math.min(index - 1, TEXT_ALPHAS.length - 1)];
+  return `rgb(var(--color-text) / ${alpha})`;
 }
 
 /** Measure text width precisely using an offscreen canvas. */
@@ -191,7 +186,7 @@ function runLayout(
 export function WordCloud({ words, maxSizeRatio = 0.38 }: WordCloudProps) {
   const containerRef = useRef<HTMLDivElement>(null);
   const [size, setSize] = useState({ w: 0, h: 0 });
-  const [isFontReady, setIsFontReady] = useState(false);
+  const [fontFamily, setFontFamily] = useState<string | null>(null);
 
   // The container is always mounted, so the observer attaches on first render
   // even while the cloud is still empty.
@@ -210,34 +205,41 @@ export function WordCloud({ words, maxSizeRatio = 0.38 }: WordCloudProps) {
     return () => observer.disconnect();
   }, []);
 
-  // Measuring before the web font loads gives fallback-font widths, which
-  // causes overlaps once the real font swaps in.
+  // Measure with the brand font once it has actually loaded; fallback-font
+  // widths cause overlaps when the real font swaps in.
   useEffect(() => {
     let isCancelled = false;
-    void document.fonts.ready.then(() => {
-      if (!isCancelled) setIsFontReady(true);
-    });
+    const family =
+      getComputedStyle(document.documentElement)
+        .getPropertyValue("--font-sans")
+        .trim() || "system-ui, sans-serif";
+    const markReady = () => {
+      if (!isCancelled) setFontFamily(family);
+    };
+    document.fonts
+      .load(`${FONT_WEIGHT} 32px ${family}`)
+      .then(markReady, markReady);
     return () => {
       isCancelled = true;
     };
   }, []);
 
   const placed = useMemo<PlacedWord[]>(() => {
-    if (!isFontReady || size.w < 10 || size.h < 10 || !words.length) {
+    if (!fontFamily || size.w < 10 || size.h < 10 || !words.length) {
       return [];
     }
 
     const ctx = getMeasureContext();
     if (!ctx) return [];
 
-    return runLayout(words, size.w, size.h, ctx, FONT_FAMILY, maxSizeRatio);
-  }, [words, size, maxSizeRatio, isFontReady]);
+    return runLayout(words, size.w, size.h, ctx, fontFamily, maxSizeRatio);
+  }, [words, size, maxSizeRatio, fontFamily]);
 
   return (
     <div ref={containerRef} className="relative h-full w-full overflow-hidden">
       {words.length === 0 ? (
         <div className="flex h-full w-full items-center justify-center">
-          <p className="text-center text-[16px] text-dbs-muted">
+          <p className="text-center text-[16px] text-brand-muted">
             Waiting for responses to shape the live cloud…
           </p>
         </div>

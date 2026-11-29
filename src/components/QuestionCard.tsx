@@ -15,11 +15,11 @@ export function QuestionCard({
 }: QuestionCardProps) {
   return (
     <section className="w-full px-2">
-      <p className="w-full text-center text-[12px] font-bold uppercase tracking-[-0.24px] text-[#CA3631]">
+      <p className="w-full text-center text-[12px] font-bold uppercase tracking-[-0.24px] text-brand-primary">
         {label}
       </p>
 
-      <h2 className="mx-auto mt-8 max-w-[334px] text-center text-[30px] font-bold leading-[0.95] tracking-[-0.9px] text-[#F0EDE8]">
+      <h2 className="mx-auto mt-8 max-w-[334px] text-center text-[30px] font-bold leading-[0.95] tracking-[-0.9px] text-brand-text">
         {question.prompt}
       </h2>
 
@@ -34,8 +34,8 @@ export function QuestionCard({
               disabled={isSubmitting}
               onClick={() => onSelect(option)}
               className={[
-                "min-h-[54px] bg-[#878683] px-4 py-3 text-[16px] font-normal text-[#F0EDE8]",
-                "transition-colors duration-200 hover:bg-[#9a9996] active:bg-[#6f6f6d]",
+                "min-h-[54px] bg-brand-muted px-4 py-3 text-[16px] font-normal text-brand-text",
+                "transition-colors duration-200 hover:bg-brand-muted/80 active:bg-brand-muted/60",
                 "disabled:cursor-not-allowed disabled:opacity-60",
                 isLast ? "col-span-2 mx-auto w-[140px]" : "w-[140px]"
               ].join(" ")}
