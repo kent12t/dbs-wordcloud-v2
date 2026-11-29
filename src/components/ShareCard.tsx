@@ -1,19 +1,12 @@
-import { QUESTIONS } from "../../../shared/questions";
 import { DBSLogo } from "./DBSLogo";
+import { QuizQuestion } from "../../shared/types";
 
 interface ShareCardProps {
+  questions: QuizQuestion[];
   answers: string[];
 }
 
-const SHARE_LABELS = [
-  "Global Outlook",
-  "Global Realignment",
-  "Interest Rates",
-  "Regional Growth",
-  "Final Future"
-];
-
-export function ShareCard({ answers }: ShareCardProps) {
+export function ShareCard({ questions, answers }: ShareCardProps) {
   return (
     <section className="relative overflow-hidden border border-[#878683]/60 bg-[#0A0A0A] p-4">
       <DBSLogo showTagline />
@@ -27,13 +20,13 @@ export function ShareCard({ answers }: ShareCardProps) {
       </h2>
 
       <ul className="mt-6 grid grid-cols-2 gap-2">
-        {QUESTIONS.map((question, index) => (
+        {questions.map((question, index) => (
           <li
             key={question.id}
             className="rounded-[4px] border-l-2 border-[#878683] bg-white/5 px-2 py-1"
           >
             <p className="text-[10px] font-bold tracking-[-0.2px] text-[#CA3631]">
-              {SHARE_LABELS[index]}
+              {question.label}
             </p>
 
             <p className="text-[16px] leading-tight text-[#F0EDE8]">

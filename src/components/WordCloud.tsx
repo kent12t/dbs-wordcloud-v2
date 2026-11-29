@@ -1,14 +1,14 @@
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 
-import { WordCloudWord } from "../../../shared/types";
+import { WordCount } from "../../shared/types";
 
 interface WordCloudProps {
-  words: WordCloudWord[];
+  words: WordCount[];
   /** Override the font-size cap for the highest-count word (default: 0.22 * containerHeight). */
   maxSizeRatio?: number;
 }
 
-interface PlacedWord extends WordCloudWord {
+interface PlacedWord extends WordCount {
   x: number; // centre-x in pixels
   y: number; // centre-y in pixels
   fontSize: number; // px, already scaled to container
@@ -85,7 +85,7 @@ function overlaps(
 }
 
 function runLayout(
-  words: WordCloudWord[],
+  words: WordCount[],
   containerW: number,
   containerH: number,
   ctx: CanvasRenderingContext2D,

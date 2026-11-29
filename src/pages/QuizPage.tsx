@@ -1,26 +1,32 @@
 import { useState } from "react";
-import { useNavigate } from "react-router-dom";
+import { useQuery } from "convex/react";
+import { Navigate, useNavigate } from "react-router-dom";
 
-import { QUESTIONS } from "../../../shared/questions";
 import { BrandBackground } from "../components/BrandBackground";
 import { DBSLogo } from "../components/DBSLogo";
 import { QuestionCard } from "../components/QuestionCard";
 import { useQuiz } from "../hooks/useQuiz";
+import { getDeviceId } from "../lib/deviceId";
+import { api } from "../../convex/_generated/api";
+import { DEFAULT_EVENT_ID, EVENTS } from "../../shared/events";
 
-const QUESTION_LABELS = [
-  "Global Outlook",
-  "Global Realignment",
-  "Interest Rates",
-  "Regional Growth",
-  "Final Future"
-];
+const event = EVENTS[DEFAULT_EVENT_ID];
+const QUESTIONS = event.questions;
 
 export function QuizPage() {
   const [hasStarted, setHasStarted] = useState(false);
   const navigate = useNavigate();
-  const { currentIndex, isSubmitting, error, selectAnswer } = useQuiz();
+  const { currentIndex, isSubmitting, error, selectAnswer } = useQuiz(event);
+  const previousAnswers = useQuery(api.responses.mySubmission, {
+    eventId: event.id,
+    deviceId: getDeviceId()
+  });
 
   const question = QUESTIONS[currentIndex];
+
+  if (previousAnswers && !event.allowMultipleSubmissions) {
+    return <Navigate to="/result" replace />;
+  }
 
   const handleSelect = async (answer: string) => {
     const result = await selectAnswer(answer);
@@ -95,7 +101,7 @@ export function QuizPage() {
             {question ? (
               <QuestionCard
                 question={question}
-                label={QUESTION_LABELS[currentIndex]}
+                label={question.label}
                 isSubmitting={isSubmitting}
                 onSelect={handleSelect}
               />

@@ -1,4 +1,4 @@
-import { QuizQuestion } from "../../../shared/types";
+import { QuizQuestion } from "../../shared/types";
 
 interface QuestionCardProps {
   question: QuizQuestion;
